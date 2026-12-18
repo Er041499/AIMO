@@ -9,16 +9,12 @@ const Investigations = (() => {
   const line = (a,b,cls='') => `<line class="${cls}" x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
   const label = ([x,y],t,cls='') => `<text x="${x}" y="${y}" class="${cls}">${t}</text>`;
   const dot = ([x,y],r,cls) => `<circle cx="${x}" cy="${y}" r="${r}" class="${cls}"/>`;
-  const polar = ([x,y],degree,r) => {
-    const t=degree*Math.PI/180;
-    return [x+Math.cos(t)*r, y+Math.sin(t)*r];
-  };
   const metric = (name, value) => `<span><small>${name}</small><strong>${value}</strong></span>`;
   const numeric = (name,unit='') => `<label class="answer">${name}<span><input required type="number" step="1" min="0" autocomplete="off" inputmode="numeric">${unit}</span></label>`;
 
   function open(panel,lab) {
     const key = 'notebook-investigations-v1-' + lab.id;
-    const tasks = {angles,induction,handshakes}[lab.id];
+    const tasks = {induction,handshakes}[lab.id];
     const session = sessions.get(lab.id) || {page:0, states:[]};
     sessions.set(lab.id,session);
     const done = new Set((Array.isArray(read(key)) ? read(key) : []).filter(i=>Number.isInteger(i) && i>=0 && i<tasks.length));
@@ -158,113 +154,6 @@ const Investigations = (() => {
     }
     show(session.page);
   }
-
-  // The values are three consecutive arcs. The fourth closes the circle.
-  const circle=[270,205], radius=148, origin=-134;
-  const at=(t,r=radius)=>polar(circle,t,r);
-  function intersection(a,c,b,d) {
-    const cross=([x,y],[u,v])=>x*v-y*u;
-    const diff=([x,y],[u,v])=>[x-u,y-v];
-    const t=cross(diff(b,a),diff(d,b))/cross(diff(c,a),diff(d,b));
-    return a.map((v,i)=>v+t*(c[i]-v));
-  }
-  function wedge(p,a,b) {
-    const direction=q=>Math.atan2(q[1]-p[1],q[0]-p[0])*180/Math.PI;
-    const r=Math.min(42, ...[a,b].map(q=>Math.hypot(q[1]-p[1],q[0]-p[0])*.53));
-    let s=direction(a), t=direction(b);
-    if((t-s+360)%360>180) [s,t]=[t,s];
-    const mid=s+(t-s+360)%360/2;
-    return `<path class="mystery" d="M${p}L${polar(p,s,r)}A${r} ${r} 0 0 1 ${polar(p,t,r)}Z"/>`+
-      label(polar(p,mid,r*.65),'?', 'unknown');
-  }
-  function circleDiagram(values,task) {
-    const [u,v,w]=values, arcs=[u,v,w,360-u-v-w];
-    const pos=[origin,origin+u,origin+u+v,origin+u+v+w];
-    const pts=pos.map(t=>at(t));
-    const [a,b,c,d]=pts, e=intersection(a,c,b,d);
-    const targets=task.goals(values);
-    const svg=dot(circle,radius,'rim')+
-      `<polygon class="quad" points="${pts.join(' ')}"/>`+
-      (task.cross?line(a,c,'diagonal')+line(b,d,'diagonal'):line(a,c,'diagonal'))+
-      (task.cross?dot(e,4,'center-dot')+label([e[0],e[1]+18],'E','letter crossing'):'')+
-      (task.cross?wedge(e,a,b):wedge(d,a,c))+
-      pos.map((angle,i)=>{
-        const p=pts[i];
-        return label(at(angle+arcs[i]/2,174),arcs[i]+'°','arc-value')+
-          label(at(angle,184),'ABCD'[i],'letter')+
-          dot(p,i?9:6,i?'moving':'fixed')+
-          (i?`<circle data-handle="${i}" cx="${p[0]}" cy="${p[1]}" r="23" class="handle"/>`:'');
-      }).join('');
-    return {svg,targets,readings:metric('Arc AB',u+'°')+metric('Arc BC',v+'°')+
-        metric('Arc CD',w+'°')+metric('Arc DA',arcs[3]+'°')};
-  }
-  function dragCircle({values,figure,change}){
-    let grab=null;
-    figure.onpointerdown=e=>{
-      const i=Number(e.target.dataset.handle);
-      if(!i || grab) return;
-      const left=values.slice(0,i-1).reduce((s,v)=>s+v,0);
-      const right=i===3?360:left+values[i-1]+values[i];
-      grab={id:e.pointerId,i,left,right};
-      figure.setPointerCapture(e.pointerId);
-    };
-    figure.onpointermove=e=>{
-      if(!grab || grab.id!==e.pointerId) return;
-      const {i,left,right}=grab;
-      const p=new DOMPoint(e.clientX,e.clientY).matrixTransform(figure.getScreenCTM().inverse());
-      const angle=Math.atan2(p.y-circle[1],p.x-circle[0])*180/Math.PI-origin;
-      const current=left+values[i-1];
-      const nearest=angle+360*Math.round((current-angle)/360);
-      const target=Math.max(left+36,Math.min(right-36,2*Math.round(nearest/2)));
-      values[i-1]=target-left;
-      if(i<3) values[i]=right-target;
-      change();
-    };
-    figure.onlostpointercapture=()=>{grab=null};
-  }
-
-  const angles=[
-    {
-      title:'Opposite angles', brief:'Move B, C and D until both angles match their targets. A stays fixed. The shaded angle is the one to find.',
-      goals:([u,v])=>[['∠ABC',180-(u+v)/2,108,'°'],['∠BAC',v/2,32,'°']],
-      unknown:'∠ADC', answer:72,
-      hint:'At B, the intercepted arc runs through D. At D, it runs through B. Together those arcs form one circle.',
-      proof:'<p>∠ABC intercepts arc ADC, so that arc measures 216°. The remaining arc ABC measures 144°. It follows that ∠ADC = 144° ÷ 2 = 72°.</p><p>The second condition fixes arc BC at 64° and arc AB at 80°. Slide D along arc CA. Why does the answer stay fixed?</p>',
-      success:'Correct. Opposite angles of a cyclic quadrilateral add to 180°.'
-    },
-    {
-      title:'Crossing chords', brief:'Diagonals AC and BD meet at E. Build the two given inscribed angles and deduce the shaded angle between the diagonals.',
-      cross:true,goals:([u,v,w])=>[['∠ACB',u/2,38,'°'],['∠CAD',w/2,51,'°']],
-      unknown:'∠AEB', answer:89,
-      hint:'∠AEB is an exterior angle of triangle BCE. Which arc do ∠CBD and ∠CAD both intercept?',
-      proof:'<p>Since E lies on AC, ∠BCE = ∠BCA = 38°. Also ∠CBE = ∠CBD = ∠CAD = 51°, since the last two angles intercept arc CD.</p><p>The exterior angle at E equals the sum of the two remote interior angles, so ∠AEB = 38° + 51° = 89°.</p>',
-      success:'Exactly. The angle between the chords is half the sum of arcs AB and CD.'
-    },
-    {
-      title:'The hidden bisector',brief:'Make AC bisect ∠BAD by matching the last two angles. E is the intersection of AC and BD. Find the angle marked in amber.',
-      cross:true,goals:([u,v,w])=>[['∠ABC',180-(u+v)/2,104,'°'],['∠BAC',v/2,34,'°'],['∠CAD',w/2,34,'°']],
-      unknown:'∠AEB', answer:76,
-      hint:'Equal inscribed angles cut off equal arcs. Substitute arc BC for arc CD in the crossing chords formula.',
-      proof:'<p>Since ∠BAC = ∠CAD, arcs BC and CD each measure 68°. Arc ABC is 360° − 2 · 104° = 152°, so arc AB is 84°.</p><p>In triangle BCE, ∠AEB is the exterior angle. Thus ∠AEB = (arc AB + arc CD) ÷ 2 = 76°. More generally, the bisector makes ∠AEB equal to ∠ADC.</p>',
-      success:'Correct. Replacing arc CD with arc BC gives half of arc ABC.'
-    }
-  ].map(task=>({
-    ...task,figure:'Cyclic quadrilateral', lesson:'Angles and circles',
-    start:[98,90,74],fields:numeric(task.unknown,'°'),
-    instruction:'Drag the blue points or adjust the arc measures below.',
-    controls:['AB','BC','CD'].map((name,i)=>({
-      label:'Arc '+name, unit:'°',step:2,
-      bounds:values=>[36,324-values.reduce((s,x,j)=>s+(j===i?0:x),0)]
-    })),
-    bind:dragCircle,
-    question:`What is ${task.unknown} in your construction?`,
-    draw:values=>circleDiagram(values,task),
-    check(values,[answer]){
-      const miss=task.goals(values).find(([,v,t])=>v!==t);
-      if(miss) return `${miss[0]} is ${miss[1]}°. Adjust the construction to reach ${miss[2]}° first.`;
-      if(answer!==task.answer) return 'The construction works. Check which arc lies opposite the marked angle.';
-    }
-  }));
 
   const triangle=n=>n*(n+1)/2;
   function tile(x,y,s,cls) {

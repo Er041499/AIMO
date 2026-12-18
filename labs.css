@@ -6,6 +6,80 @@
   gap: 14px;
 }
 .lab-area { container-type: inline-size; }
+.root-lab {color:var(--ink)}
+.root-lab #lab-title {font-size:clamp(1.6rem,3cqw,2.3rem);margin-bottom:8px}
+#root-help,#root-answer p,.root-examples {color:var(--muted);font-size:.95rem}
+#root-form,.root-examples {display:flex;gap:10px;align-items:center}
+#root-form {margin-top:20px}
+.math-box {flex:1;min-width:0;display:flex;align-items:center;border:1px solid var(--field);border-radius:var(--control);background:var(--bg);padding:4px 6px 4px 0}
+.math-box:focus-within {outline:2px solid var(--accent);outline-offset:1px}
+.math-editor {position:relative;flex:1;min-width:0}
+#polynomial {position:absolute;inset:0;height:100%;width:100%;font-size:20px;outline:none;color:transparent;caret-color:transparent;background:transparent;border:0;cursor:text}
+#polynomial::selection {color:transparent;background:transparent}
+#typeset,.math-keys button {font:normal 1.64rem/1.2 "Times New Roman",serif;color:var(--ink)}
+#typeset {display:flex;align-items:baseline;white-space:pre;overflow:hidden;padding:7px 16px;min-height:44px}
+#typeset>*,.math-radicand>* {flex:none}
+#typeset .variable,.math-keys var {font-style:italic}
+#typeset .operator {padding-inline:.08em}
+#typeset sup,.math-keys sup {display:inline-flex;position:relative;top:-.62em;font-size:.68em;line-height:1}
+.math-radical,.math-radicand {display:inline-flex;align-items:baseline;position:relative}
+.math-radical {padding-left:.65em;margin-inline:.08em}
+.math-radical::before {content:"";position:absolute;inset:0 auto 0 0;width:.68em;background:currentColor;clip-path:polygon(0 52%,25% 44%,49% 82%,88% 0,100% 0,100% 5%,94% 5%,53% 100%,46% 100%,20% 52%,3% 57%)}
+.math-radicand {padding:.03em .12em 0 .07em;border-top:.055em solid currentColor}
+.math-stop {width:0;display:inline-block;position:relative}
+.math-cursor::after {content:"";position:absolute;width:1.5px;height:1em;top:-.8em;background:var(--accent)}
+.math-slot {background:var(--soft);outline:1px dashed var(--muted);min-width:.52em}
+.math-placeholder {color:var(--muted)}
+.math-selected {background:var(--soft)}
+.math-keys {display:flex;gap:3px;padding-left:6px;border-left:1px solid var(--line)}
+.math-keys button {display:block;min-height:40px;width:40px;padding:0;background:transparent;border-color:transparent;color:var(--accent);font-size:1.33rem}
+.math-keys button sup {margin-left:1px;vertical-align:baseline}
+.math-keys .math-radicand {font-style:italic}
+@container (max-width:410px){
+  .math-box {flex-wrap:wrap;padding:0}
+  .math-editor {flex-basis:100%}
+  .math-keys {width:100%;border:0;border-top:1px solid var(--line);background:var(--surface);border-radius:0 0 var(--control) var(--control)}
+  #typeset {padding:10px 12px}
+}
+#root-form .btn {height:54px;flex:none;font-size:1rem;gap:14px}
+#root-error {color:var(--danger);margin-top:10px}
+.root-examples {flex-wrap:wrap;margin:10px 0 22px;gap:3px 15px}
+.root-examples button {font:1.08rem "Cambria Math",var(--serif);color:var(--accent);min-height:38px;background:transparent;border:none;padding:4px}
+.root-examples button:hover {text-decoration:underline;text-underline-offset:4px}
+.root-work {display:grid;grid-template-columns:minmax(0,1.95fr) minmax(285px,1fr);gap:clamp(24px,4cqw,52px);align-items:start}
+.root-work figure {border:1px solid var(--line);border-radius:var(--radius);background:color-mix(in srgb,var(--soft) 36%,var(--bg));overflow:hidden}
+#root-graph {padding:12px 10px 4px}
+#root-graph svg {display:block;width:100%;overflow:visible}
+#root-graph text {fill:var(--muted);font:14px var(--sans)}
+#root-graph text:not([text-anchor]) {text-anchor:middle}
+#root-graph path {stroke:var(--line);stroke-width:1}
+#root-graph .axis {stroke:var(--muted);stroke-width:1.4}
+#root-graph polyline,#root-graph circle {fill:none;stroke:var(--accent);stroke-linejoin:round;stroke-linecap:round;stroke-width:3}
+#root-graph circle {fill:var(--bg)}
+#root-graph circle.marked {fill:var(--accent);r:8px}
+#root-caption {background:var(--soft);padding:13px;text-align:center;color:var(--ink);font-size:.9rem}
+#root-answer h3 {font:540 1.7rem var(--serif);color:var(--accent)}
+#root-answer h4 {margin:20px 0 3px;font-size:.94rem;color:var(--muted)}
+#root-answer ul {list-style:none;margin:0;padding:0}
+#root-answer li {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid var(--line);padding:10px 4px;font:1.23rem "Cambria Math",var(--serif);overflow-wrap:anywhere}
+#root-answer li.marked {color:var(--accent);background:var(--soft)}
+#root-answer small {font:500 .84rem var(--sans)}
+#root-answer p {margin-top:16px}
+.root-tips {margin-top:28px}
+.root-tips p {margin-bottom:14px;max-width:75ch}
+@container (max-width:740px) {
+  .root-work {grid-template-columns:100%}
+  #root-answer {grid-row:1}
+  #root-answer li {padding-block:7px}
+  #root-answer h4 {margin-top:10px}
+  #root-graph text {font-size:17px}
+}
+@container (max-width:490px) {
+  #root-form {flex-direction:column;align-items:stretch}
+  #root-form .btn {height:45px}
+  .root-examples {gap:1px 9px}
+  .root-examples button {font-size:1rem}
+}
 .lab-nav {
   display: flex;
   gap: clamp(14px, 3.5cqw, 40px);
@@ -94,6 +168,17 @@
 .lab-settings p { font-size: .96rem; margin-top: 8px; }
 .lab-settings > p { color: var(--muted); }
 .lab-controls { margin: 24px 0 14px; }
+.power-field {display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lab-controls .power-field input[type=number] {
+  width:86px;min-height:40px;padding:6px 9px;cursor:text;color:var(--accent);
+  font-size:1rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;
+}
+.power-field input:invalid {border-color:var(--danger)}
+.power-chart.long {max-height:min(65vh, 85cqw, 510px);overflow-y:auto;scrollbar-width:thin}
+.power-chart.long .lab-figure {height:auto;max-height:none}
+.power-chart:focus-visible {outline-offset:-3px}
+.power-chart + #lab-result {max-height:165px;overflow:auto}
+.lab-layout:has(.power-chart) + .lab-data #lab-table {max-height:420px;overflow:auto}
 .lab-controls label { display: flex; align-items: baseline; justify-content: space-between; font-size: .95rem; }
 .lab-controls label span { font-size: 1.15rem; color: var(--accent); font-variant-numeric: tabular-nums; }
 .lab-controls input { display: block; margin: 0; min-height: 44px; cursor: pointer; }

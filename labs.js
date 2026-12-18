@@ -27,12 +27,17 @@
     return count;
   }
 
-  function squareResidues(modulus) {
-    return Array.from({length: modulus}, (_, n) => n * n % modulus);
+  function powerResidues(modulus, exponent) {
+    return Array.from({length: modulus}, (_, n) => {
+      // Reduce at each step so even 99^100 never exceeds integer precision.
+      let r = 1;
+      for (let i = 0; i < exponent; i++) r = r * n % modulus;
+      return r;
+    });
   }
 
   const labs = [
-    {id: 'angles', title: 'Inscribed angles', investigate: true},
+    {id: 'roots', title: 'Polynomial roots'},
     {
       id: 'paths', title: 'Grid paths', material: 'Grid paths', table: true,
       description: 'Start at the bottom left. Each point counts the shortest routes to it using only right and up moves.',
@@ -59,14 +64,16 @@
     },
     {
       id: 'residues', title: 'Square residues', material: 'Congruences and modular operations', table: true,
-      description: 'Read each pair from top to bottom. Square the top number, then divide by m. The lower number is the remainder.',
-      goal: 'Find a modulus with exactly four possible square remainders.',
-      wins: ([m]) => new Set(squareResidues(m)).size === 4,
-      prompt: 'Try modulus 4. Which remainders are missing? What does this tell you about sums of two squares?',
-      controls: [{label: 'Modulus m', min: 2, max: 12, value: 8}],
-      draw([m]) {
-        const residues = squareResidues(m);
-        const columns = m > 6 ? Math.ceil(m / 2) : m;
+      description: 'Raise each top number n to the power k, then divide by m. The lower number is the remainder. Set k to 2 for squares.',
+      goal: 'Find an exponent and modulus that give exactly four distinct remainders.',
+      wins: ([m,k]) => new Set(powerResidues(m,k)).size === 4,
+      prompt: 'Try modulus 8. Compare squares and cubes. Which remainders occur for both powers?',
+      controls: [{label: 'Modulus m', min: 2, max: 100, value: 8},
+        {label: 'Exponent k', min: 1, max: 100, value: 2}],
+      draw([m,k]) {
+        const residues = powerResidues(m,k);
+        const columns = m > 6 ? Math.min(6,Math.ceil(m / 2)) : m;
+        const height = Math.max(400, Math.ceil(m / columns)*190 + 20);
         const diagram = residues.map((value, i) => {
           const row = Math.floor(i / columns);
           const size = Math.min(columns, m - row * columns);
@@ -75,8 +82,10 @@
           return path([[x, y], [x, y + 66]]) + path([[x - 7, y + 59], [x, y + 66], [x + 7, y + 59]]) +
             node(x, y, i) + node(x, y + 100, value, 'tinted');
         }).join('');
-        const table = dataTable(['n', 'n² mod m'], residues.map((value, n) => [n, value]));
-        return {diagram, table, result: `Square remainders mod ${m} &nbsp; · &nbsp; ${[...new Set(residues)].sort((a, b) => a - b).join(', ')}`};
+        const expression = `n<sup>${k}</sup> mod ${m}`;
+        const distinct = [...new Set(residues)].sort((a,b)=>a-b);
+        const table = dataTable(['n', expression], residues.map((value, n) => [n, value]));
+        return {diagram, height, table, result: `${expression} · ${distinct.length} distinct remainders<br>${distinct.join(', ')}`};
       }
     },
     {id: 'induction', title: 'Triangular sums', investigate: true},
@@ -85,10 +94,13 @@
 
   function exploration(lab) {
     const material = Catalog.related(lab.material);
+    const powers = lab.id === 'residues';
     panel.innerHTML = `
       <div class="lab-layout">
         <figure>
+          ${powers ? '<div class="power-chart" role="region" aria-label="Power residues diagram">' : ''}
           <svg class="lab-figure" aria-hidden="true" viewBox="0 0 540 400"></svg>
+          ${powers ? '</div>' : ''}
           <figcaption id="lab-result" aria-live="polite"></figcaption>
         </figure>
         <div class="lab-settings">
@@ -96,7 +108,9 @@
           <p>${lab.description}</p>
           <div class="lab-controls">
             ${lab.controls.map(({label, min, max, value}, i) => `
-              <label for="range-${i}">${label} <span id="value-${i}" aria-hidden="true"></span></label>
+              ${powers ? `<div class="power-field"><label for="range-${i}">${label}</label>
+                <input type="number" id="value-${i}" aria-label="${label} value" min="${min}" max="${max}" value="${value}" step="1" inputmode="numeric"></div>`
+              : `<label for="range-${i}">${label} <span id="value-${i}" aria-hidden="true"></span></label>`}
               <input type="range" id="range-${i}" min="${min}" max="${max}" value="${value}">`).join('')}
             <button id="reset-lab" type="button">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
@@ -119,7 +133,7 @@
         </a>
       </div>`;
     const diagram = panel.querySelector('.lab-figure');
-    const inputs = [...panel.querySelectorAll('input')];
+    const inputs = [...panel.querySelectorAll('input[type=range]')];
     const feedback = $('challenge-feedback');
     const currentValues = () => inputs.map(input => Number(input.value));
     function paint() {
@@ -128,14 +142,34 @@
         const label = input.value + (lab.controls[i].unit || '');
         input.setAttribute('aria-valuetext', label);
         input.style.setProperty('--amount', (input.value - input.min) / (input.max - input.min) * 100 + '%');
-        $('value-' + i).textContent = label;
+        const field = $('value-' + i);
+        if (!powers) field.textContent = label;
+        else if (field.valueAsNumber !== Number(input.value)) field.value = input.value;
       });
-      const {result, diagram: drawing, table} = lab.draw(currentValues());
+      const {result, diagram: drawing, table, height} = lab.draw(currentValues());
+      if (powers) {
+        diagram.setAttribute('viewBox', '0 0 540 ' + height);
+        diagram.parentElement.classList.toggle('long', height > 400);
+        diagram.parentElement.tabIndex = height > 400 ? 0 : -1;
+        $('lab-title').textContent = inputs[1].value === '2' ? lab.title : 'Power residues';
+      }
       diagram.innerHTML = drawing;
       $('lab-result').innerHTML = result;
       if (lab.table) $('lab-table').innerHTML = table;
     }
     inputs.forEach(input => input.addEventListener('input', paint));
+    if (powers) inputs.forEach((slider,i)=>{
+      const field = $('value-'+i);
+      function sync(commit) {
+        if (!commit && (!field.value || !field.validity.valid)) return;
+        if (field.value && field.validity.valid) slider.value = field.value;
+        field.value = slider.value;
+        paint();
+      }
+      field.oninput = () => sync(false);
+      field.onblur = () => sync(true);
+      field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
+    });
     $('check-lab').addEventListener('click', () => {
       const won = lab.wins(currentValues());
       feedback.classList.toggle('solved', won);
@@ -170,6 +204,7 @@
   }
 
   function render() {
+    if (location.hash === '#angles') history.replaceState(null, '', '#roots');
     if (['#polygon', '#area', '#geogebra'].includes(location.hash)) history.replaceState(null, '', '#geometry');
     const lab = labs.find(entry => '#' + entry.id === location.hash) || labs[0];
     const showBoard = location.hash === '#geometry';
@@ -186,7 +221,8 @@
       if (!frame.hasAttribute('src')) frame.src = 'geometry-board.html';
       $('geometry-title').focus({preventScroll: true});
     } else {
-      if (lab.investigate) Investigations.open(panel, lab);
+      if (lab.id === 'roots') RootFinder.open(panel);
+      else if (lab.investigate) Investigations.open(panel, lab);
       else exploration(lab);
     }
   }

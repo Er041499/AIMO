@@ -65,7 +65,7 @@
     if (!matches.includes(first)) first = pick(matches);
     else if (shuffle && matches.length > 1) first = pick(matches.filter(item => item !== first));
     const content = $('preview-content');
-    content.innerHTML = `<h2>${escape(first.n)}</h2><p class="statement">${escape(first.q)}</p>
+    content.innerHTML = `<h2>${Notebook.inline(first.n)}</h2><p class="statement">${Notebook.typeset(first.q)}</p>
       <p class="problem-topic">${escape(first.t)}<span>${escape(first.l)}</span></p>`;
     if (shuffle) animateFeedback(content, 'enter');
   }
@@ -138,7 +138,7 @@
       <ul class="round-review">${round.entries.map(entry => {
         const item = byKey.get(entry.key);
         return `<li><details><summary>
-          <span>${escape(item.n)}</span>
+          <span>${Notebook.inline(item.n)}</span>
           <span class="review-result">${icon(entry.result === results[0] ? 'check' : 'bookmark')}${escape(entry.result)}</span>
           </summary>
           <p class="draft-review">${escape(entry.draft || 'No proof drafted.')}</p>

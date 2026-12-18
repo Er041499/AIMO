@@ -51,8 +51,18 @@ const Notebook = (() => {
 
   const materialLink = item => TOPICS.find(topic => topic.name === item.t).file + (item.fallback ? '' : '#material-' + item.id);
   const category = {Theory:'bookOpen',Technique:'lightbulb',Problem:'pencilLine'};
+  // Match the studio's inline markup across chapter pages, practice, and daily problems.
+  // Only the fixed tags here are markup. Every user-supplied part passes through escape.
+  function inline(value){
+    return escape(value).replace(/~([^~\n]+)~/g,'<span class="inline-math">$1</span>')
+      .replace(/([\^_])(?:\{([^{}\n]+)\}|\(([^()\n]+)\)|(\d+|[A-Za-z]))/g,(_,op,a,b,c)=>{
+        const tag=op==='^'?'sup':'sub';
+        return '<'+tag+'>'+(a||b||c)+'</'+tag+'>';
+      });
+  }
   // Preserve the source text while avoiding line breaks inside short terms.
   function typeset(value) {
+    if(/[~^_]/.test(value))return inline(value);
     return String(value).split(/(\([^()\n]{1,16}\)|[a-zA-Z0-9²³ⁿ]+ [−+|×÷] [a-zA-Z0-9²³ⁿ]+)/g)
       .map((part,i) => i%2 ? `<span class="term">${escape(part)}</span>` : escape(part)).join('');
   }
@@ -93,7 +103,7 @@ const Notebook = (() => {
   function card(item) {
     const i = item.id;
     return `<article id="material-${i}" class="card" data-item="${i}" tabindex="-1">
-      ${meta(item)}<h3>${escape(item.n)}</h3><p class="statement">${typeset(item.q)}</p>${help(item)}
+      ${meta(item)}<h3>${inline(item.n)}</h3><p class="statement">${typeset(item.q)}</p>${help(item)}
       <div class="actions"><button type="button" data-action="done"></button><button type="button" data-action="saved"></button></div>
     </article>`;
   }
@@ -140,7 +150,7 @@ const Notebook = (() => {
         || '<p class="empty">No materials match. Clear the filters or try another keyword.</p>';
       $('toc').innerHTML = [...list.querySelectorAll('[data-item]')].map(article => {
         const item = byId.get(Number(article.dataset.item));
-        return `<a href="#${article.id}">${escape(item.n)}</a>`;
+        return `<a href="#${article.id}">${inline(item.n)}</a>`;
       }).join('');
       $('contents').hidden = !shown.length;
       updateOutline();
@@ -334,7 +344,7 @@ const Notebook = (() => {
       const saved = D.filter(item => status(item).saved);
       document.querySelector('#review a').hidden = !saved.some(i=>i.k==='Problem');
       $('bookmarks').innerHTML = saved.length ? saved.map(item =>
-        `<a href="${materialLink(item)}">${icon('bookmark')}<span>${escape(item.n)}<small>${escape(item.t)} · ${escape(item.k)} · ${escape(item.l)}</small></span>${icon('arrowRight')}</a>`
+        `<a href="${materialLink(item)}">${icon('bookmark')}<span>${inline(item.n)}<small>${escape(item.t)} · ${escape(item.k)} · ${escape(item.l)}</small></span>${icon('arrowRight')}</a>`
       ).join('') : '<p class="muted">Save a lesson or choose “Revisit later” in practice to build your review list.</p>';
     }
     const preview = $('daily-preview');
@@ -353,7 +363,7 @@ const Notebook = (() => {
     preview.innerHTML = `<div class="daily-line">
       <strong>${icon(entry?.completed?'circleCheck':'sun')}${entry?.completed ? 'Challenge complete':'Daily challenge'}</strong>
       <span>${escape(item.t)}</span><span>${escape(item.l)}</span></div>
-      <h2>${escape(item.n)}</h2><p>${typeset(item.q)}</p>
+      <h2>${inline(item.n)}</h2><p>${typeset(item.q)}</p>
       <div class="actions"><a class="btn" href="challenge.html">${label} ${icon('arrowRight')}</a>
       <button id="daily-save" aria-label="Save daily problem" aria-pressed="${!!status(item).saved}" title="Save daily problem">${icon('bookmark')}</button></div>`;
     $('daily-save').onclick = event => {
@@ -381,7 +391,7 @@ const Notebook = (() => {
     return `<div class="exercise">
       <div class="question">
         <p class="problem-topic">${escape(item.t)}<span>${escape(item.l)}</span></p>
-        <h2 tabindex="-1">${escape(item.n)}</h2>
+        <h2 tabindex="-1">${inline(item.n)}</h2>
         <p class="statement">${typeset(item.q)}</p>
         <div class="proof-help">${help(item)}</div>
       </div>
@@ -522,6 +532,7 @@ const Notebook = (() => {
       if (!event.key || event.key === 'theme') syncTheme(event.newValue);
     });
 
+    if (!$('site-nav')) return; // The studio has its own library navigation.
     const mobile = matchMedia('(max-width: 1040px)');
     const topics = document.querySelector('.topic-nav');
     function hideTopics(e) {
@@ -572,7 +583,7 @@ const Notebook = (() => {
       const results = items.filter(item => words.every(word => item.join(' ').toLowerCase().includes(word)));
       $('result-count').textContent = results.length ? results.length + (results.length === 1 ? ' result' : ' results') : 'No matches. Try a shorter keyword.';
       $('results').innerHTML = results.map(([title,info,link]) =>
-        `<a href="${link}">${escape(title)}<small>${escape(info)}</small></a>`).join('');
+        `<a href="${link}">${inline(title)}<small>${escape(info)}</small></a>`).join('');
       $('results').scrollTop = 0;
     }
     function openSearch() {
@@ -649,5 +660,5 @@ const Notebook = (() => {
     setInterval(checkDate, 30000);
   }
 
-  return {icon, exercise, bindDraft, $, read, write, keys, itemKey, status, update, escape, meta, help, materialLink, problems, animateFeedback};
+  return {icon, subjectArt, inline, typeset, exercise, bindDraft, $, read, write, keys, itemKey, status, update, escape, meta, help, materialLink, problems, animateFeedback};
 })();
