@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Geometry construction board</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { height: 100dvh; display: flex; flex-direction: column; }
+    #tool-guide { display: flex; gap: 10px 15px; align-items: center; padding: 10px 14px; background: var(--surface); border-bottom: 1px solid var(--line); font-size: .92rem; }
+    #drawing-tool { width: auto; flex: none; }
+    @media (max-width: 600px) {
+      #tool-guide { display: grid; padding: 9px; gap: 6px; }
+      #drawing-tool { width: 100%; }
+    }
+    #canvas-area { position: relative; flex: 1; min-height: 0; overflow: hidden; }
+    #status {
+      position: absolute; inset: 0; z-index: 1; display: grid; place-content: center;
+      justify-items: center; gap: 14px; padding: 18px; background: var(--surface);
+      background-image: radial-gradient(var(--line) .8px, transparent 1px);
+      background-size: 18px 18px; text-align: center;
+    }
+    #status p { max-width: 38ch; }
+    #status h1 { font-size: 1.7rem; }
+  </style>
+</head>
+<body>
+  <header id="tool-guide" hidden><select id="drawing-tool" aria-label="Drawing tool"></select><p id="hint" aria-live="polite"></p></header>
+  <div id="status" role="status"><h1>Loading GeoGebra…</h1><p>Use the Move tool to drag a point and explore your construction.</p></div>
+  <div id="canvas-area"><div id="applet"></div></div>
+  <script src="geometry-board.js"></script>
+</body>
+</html>

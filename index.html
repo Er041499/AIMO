@@ -1,152 +1,151 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Olympiad Math Notebook</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Literata:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>
-:root{
-  --paper:#EEF2F4;--ink:#14213D;--grid:#CBD8DE;--blue:#2B4EFF;--mark:#FFE45C;--card:#FFFFFF;--muted:#4A5873;
-  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
-}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#10172A;--ink:#E8EEF8;--grid:#1F2A47;--blue:#8FA6FF;--mark:#5C4F00;--card:#18213A;--muted:#A3B0CC}}
-:root[data-theme="dark"]{--paper:#10172A;--ink:#E8EEF8;--grid:#1F2A47;--blue:#8FA6FF;--mark:#5C4F00;--card:#18213A;--muted:#A3B0CC}
-*,*::before,*::after{box-sizing:inherit}
-html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
-body{margin:0;background-color:var(--paper);color:var(--ink);font:400 18px/1.65 'Literata',Georgia,serif;
-  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:32px 32px}
-h1,h2,h3,.sans{font-family:'Bricolage Grotesque','Helvetica Neue',Arial,sans-serif;line-height:1.1;margin:0}
-a{color:var(--blue)}
-:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
-.wrap{max-width:1020px;margin:0 auto;padding:0 22px}
-header{display:flex;justify-content:space-between;align-items:center;padding:20px 0;flex-wrap:wrap;gap:10px}
-header .logo{font-weight:800;font-size:1.15rem}
-nav a{margin-left:18px;color:var(--ink);text-decoration:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:500}
-nav a:hover{text-decoration:underline}
-.hero{padding:40px 0 70px;display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center}
-h1{font-size:clamp(2.4rem,6vw,4.2rem);font-weight:800;letter-spacing:-.02em}
-.hero p.lead{max-width:34ch;color:var(--muted);margin:18px 0 26px}
-.btn{display:inline-block;background:var(--ink);color:var(--paper);padding:12px 22px;border-radius:6px;text-decoration:none;font-family:'Bricolage Grotesque',sans-serif;font-weight:700}
-.btn:hover{background:var(--blue);color:#fff}
-.problem{background:var(--card);border:2px solid var(--ink);border-radius:4px;padding:26px;box-shadow:8px 8px 0 var(--blue)}
-.problem .tag{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:.9rem;background:var(--mark);color:#14213D;display:inline-block;padding:2px 10px;margin-bottom:14px}
-:root[data-theme="dark"] .problem .tag{color:#FFE45C}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .problem .tag{color:#FFE45C}}
-.problem h2{font-size:1.45rem;margin-bottom:16px}
-.hints{list-style:none;padding:0;margin:0 0 16px}
-.hints li{border-left:4px solid var(--blue);padding:4px 0 4px 14px;margin:10px 0;animation:in .3s ease}
-@keyframes in{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
-.problem button{font:700 1rem 'Bricolage Grotesque',sans-serif;background:transparent;color:var(--ink);border:2px solid var(--ink);padding:9px 16px;border-radius:6px;cursor:pointer}
-.problem button:hover{background:var(--ink);color:var(--paper)}
-.problem button:disabled{opacity:.45;cursor:default;background:transparent;color:var(--ink)}
-section{padding:56px 0}
-section h2.title{font-size:clamp(1.8rem,4vw,2.6rem);margin-bottom:10px}
-section .sub{color:var(--muted);max-width:52ch;margin:0 0 30px}
-.topics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
-.topic{background:var(--card);border:2px solid var(--ink);padding:20px;border-radius:4px}
-.topic h3{font-size:1.3rem;margin-bottom:8px}
-.topic p{margin:0 0 10px;font-size:.98rem;color:var(--muted)}
-.topic ul{margin:0;padding-left:18px;font-size:.95rem}
-.path{list-style:none;margin:0;padding:0;border-left:3px solid var(--ink);margin-left:12px}
-.path li{position:relative;padding:0 0 28px 30px}
-.path li::before{content:"";position:absolute;left:-11px;top:6px;width:19px;height:19px;background:var(--mark);border:3px solid var(--ink);border-radius:50%}
-.path h3{font-size:1.25rem;margin-bottom:4px}
-.path p{margin:0;color:var(--muted);max-width:56ch}
-details{background:var(--card);border:2px solid var(--ink);border-radius:4px;margin-bottom:12px}
-summary{cursor:pointer;padding:14px 18px;font-family:'Bricolage Grotesque',sans-serif;font-weight:700;list-style-position:inside}
-details .body{padding:0 18px 16px;border-top:2px dashed var(--grid)}
-details .body p{margin:12px 0 0}
-.lvl{font-weight:500;color:var(--muted);margin-left:8px}
-footer{border-top:2px solid var(--ink);padding:30px 0 50px;color:var(--muted);font-size:.95rem}
-.themebtn{font:500 .9rem 'Bricolage Grotesque',sans-serif;background:none;border:2px solid var(--ink);color:var(--ink);border-radius:6px;padding:4px 10px;cursor:pointer;margin-left:18px}
-@media (max-width:760px){.hero{grid-template-columns:1fr;padding-bottom:40px}nav a:first-child{margin-left:0}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free lessons, proof practice and interactive labs for olympiad mathematics.">
+  <title>AIMO</title>
+  <script>try { const theme = localStorage.getItem('theme'); document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : 'light'; } catch {}</script>
+  <link rel="preload" href="assets/orbits.webp" as="image" fetchpriority="high">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/notebook.svg">
+  <script defer src="data.js"></script>
+  <script defer src="edition.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="illustration.js"></script>
+  <link rel="stylesheet" href="notebook.css">
 </head>
-<body>
-<div class="wrap">
-<header>
-  <div class="logo sans">Olympiad Math Notebook</div>
-  <nav aria-label="Main"><a href="#topics">Topics</a><a href="#path">Learning path</a><a href="#practice">Practice</a><button class="themebtn" id="theme" type="button">Dark / light</button></nav>
-</header>
-
-<main>
-<div class="hero">
-  <div>
-    <h1>Learn to solve problems nobody showed you how to solve.</h1>
-    <p class="lead">Free lessons and practice problems for students preparing for math olympiads. Start with one problem on the right.</p>
-    <a class="btn" href="#path">Start the learning path</a>
+<body class="home">
+  <a class="skip btn btn-secondary" href="#main">Skip to content</a>
+  <div class="layout">
+    <header class="mast">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-current="page" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a>
+        <div class="utilities">
+          <button id="search-open" aria-label="Search AIMO" title="Search AIMO (/)" aria-haspopup="dialog"><span data-icon="search"></span></button>
+          <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"></button>
+          <a class="my-progress" href="progress.html"><span data-icon="chartNoAxesColumnIncreasing"></span>My progress</a>
+          <button id="menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Navigation" hidden></button>
+        </div>
+        <nav id="site-nav" aria-label="Main navigation">
+          <details class="topic-nav"><summary>Topics <span data-icon="chevronDown"></span></summary>
+            <div class="dropdown"><a href="index.html#topics">All topics</a><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+          </details>
+          <a href="practice.html">Practice</a>
+          <a href="puzzles.html">Proof puzzles</a>
+          <a href="labs.html">Math labs</a>
+          <a href="index.html#guide">Study guide</a>
+          <a class="mobile-link" href="challenge.html">Daily challenge</a>
+          <a class="mobile-link" href="progress.html">My progress</a>
+        </nav>
+      </div>
+    </header>
+    <div class="workspace">
+      <main id="main" class="index" tabindex="-1">
+        <section class="cover" aria-label="AIMO">
+  <div class="sky">
+    <svg aria-hidden="true" class="points" width="100%" height="100%">
+      <defs>
+        <path id="spark" fill="currentColor" d="M0-10Q.7-.8 8 0Q.7.8 0 10Q-.7.8-8 0Q-.7-.8 0-10Z"/>
+        <pattern id="dust" width="413" height="201" patternUnits="userSpaceOnUse">
+          <g fill="currentColor" opacity=".64"><circle cx="51" cy="83" r="1"/><circle cx="201" cy="98" r=".7"/><circle cx="106" cy="114" r=".8"/><circle cx="134" cy="45" r="1.2"/><circle cx="328" cy="72" r=".9"/><circle cx="384" cy="167" r="1.2"/><circle cx="246" cy="162" r=".8"/><circle cx="303" cy="9" r=".9"/><circle cx="77" cy="172" r=".7"/><circle cx="396" cy="104" r=".65"/></g>
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#dust)"/>
+      <use href="#spark" x="5%" y="12%"/><use href="#spark" x="26%" y="21%"/><use href="#spark" x="31%" y="54%"/><use href="#spark" x="68%" y="36%"/><use href="#spark" x="76%" y="14%"/><use href="#spark" x="96%" y="34%"/><use href="#spark" x="73%" y="61%"/>
+    </svg>
+    <div class="golden scheme" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 266 196" fill="none" stroke="currentColor">
+      <g transform="translate(18 19)">
+        <path opacity=".65" d="M0 0H228.14V141H0ZM141 0V141M141 87.14H228.14M174.28 87.14V141M141 107.72H174.28M161.58 87.14V107.72M161.58 99.86H174.3V87.14M166.44 99.86V107.72"/>
+        <path stroke-width="1.85" d="M0 141A141 141 0 0 1 141 0 A87.14 87.14 0 0 1 228.14 87.14 A53.86 53.86 0 0 1 174.28 141 A33.28 33.28 0 0 1 141 107.72 A20.58 20.58 0 0 1 161.58 87.14 A12.72 12.72 0 0 1 174.3 99.86 A7.86 7.86 0 0 1 166.44 107.72 A4.86 4.86 0 0 1 161.58 102.86 A3 3 0 0 1 164.58 99.86"/>
+        <path stroke-dasharray="4 5" opacity=".52" d="M-10 147L239 -7M136 -8L233 149"/>
+        <g fill="currentColor"><circle cy="141" r="2.7"/><circle cx="141" r="2.7"/><circle cx="228.14" cy="87.14" r="2.7"/></g>
+        <text x="61" y="171">φ ≈ 1.618</text>
+      </g>
+    </svg></div>
+    <a href="labs.html#angles" class="angle-sketch scheme" aria-label="Explore inscribed angles" title="Explore inscribed angles"><svg aria-hidden="true" viewBox="0 0 246 210" fill="none" stroke="currentColor">
+      <circle cx="123" cy="108" r="82" opacity=".76"/>
+      <path stroke-dasharray="4 5" opacity=".65" d="M95 2L152 215M14 138L226 80M104 28L123 108 55 154M123 108L201 133"/>
+      <path stroke-width="1.8" d="M104 28L55 154 201 133Z"/>
+      <path d="M96 48Q109 54 118 43M63 133Q78 139 77 151M186 117Q178 126 180 136"/>
+      <g fill="currentColor"><circle cx="104" cy="28" r="3"/><circle cx="55" cy="154" r="3"/><circle cx="201" cy="133" r="3"/><circle cx="123" cy="108" r="2"/></g>
+      <text x="81" y="21">A</text><text x="33" y="171">B</text><text x="212" y="144">C</text><text x="129" y="101">O</text>
+    </svg></a>
   </div>
-  <div class="problem" aria-live="polite">
-    <span class="tag">Try it now</span>
-    <h2>Show that the sum of any five consecutive integers is divisible by 5.</h2>
-    <ol class="hints" id="hints"></ol>
-    <button type="button" id="hintBtn">Show a hint</button>
+  <div class="cover-copy">
+    <h1>Olympiad Math <em>Notebook</em></h1>
+    <p>Learn to write proofs with olympiad problems, worked solutions and interactive math labs.</p>
+    <div class="cover-links">
+      <a href="#topics" class="btn">Explore topics <span data-icon="arrowDown"></span></a>
+      <a href="challenge.html" class="btn" id="hero-challenge"><span data-icon="calendarDays"></span>Daily challenge</a>
+    </div>
   </div>
-</div>
-
-<section id="topics">
-  <h2 class="title">Four topics, one habit: look for structure</h2>
-  <p class="sub">Every olympiad problem falls into one of these areas. Learn the core ideas of each before mixing them.</p>
-  <div class="topics">
-    <div class="topic"><h3>Number theory</h3><p>Divisibility, primes and remainders.</p><ul><li>Modular arithmetic</li><li>GCD and Euclid’s algorithm</li><li>Diophantine equations</li></ul></div>
-    <div class="topic"><h3>Algebra</h3><p>Inequalities, functions and polynomials.</p><ul><li>AM–GM and Cauchy–Schwarz</li><li>Functional equations</li><li>Vieta’s formulas</li></ul></div>
-    <div class="topic"><h3>Combinatorics</h3><p>Counting, invariants and clever arguments.</p><ul><li>Pigeonhole principle</li><li>Invariants and colorings</li><li>Induction</li></ul></div>
-    <div class="topic"><h3>Geometry</h3><p>Angles, circles and proofs with diagrams.</p><ul><li>Angle chasing</li><li>Power of a point</li><li>Similar triangles</li></ul></div>
+  <div class="orbits" aria-hidden="true"></div>
+</section>
+<section class="wrap" id="topics" aria-labelledby="topics-title" tabindex="-1">
+  <h2 id="topics-title" class="ornament">Topic library</h2>
+  <div id="topic-grid"></div>
+</section>
+<section class="wrap today" aria-label="Daily challenge">
+  <div class="daily">
+    <div><time id="today"></time><div id="daily-preview"></div></div>
+    <div class="art"><canvas id="trefoil" width="1380" height="960" role="img" aria-label="A trefoil knot traced in three dimensions"></canvas></div>
   </div>
+  <aside>
+    <section aria-labelledby="stats-title">
+      <div class="section-head"><h2 id="stats-title">Your progress</h2><a href="progress.html">View all <span data-icon="arrowRight"></span></a></div>
+      <div id="dashboard"></div>
+    </section>
+    <section class="quick">
+      <h2>Practice studio</h2>
+      <p id="practice-note"></p>
+      <a class="btn btn-secondary" href="practice.html" id="practice-link">Start practice</a>
+    </section>
+  </aside>
 </section>
 
-<section id="path">
-  <h2 class="title">A learning path in four stages</h2>
-  <p class="sub">Move on when you can solve most problems of a stage without hints.</p>
-  <ol class="path">
-    <li><h3>Build the toolkit</h3><p>School algebra, divisibility rules, basic counting and angle facts. Solve many short problems.</p></li>
-    <li><h3>Learn the classic ideas</h3><p>Pigeonhole, induction, modular arithmetic, AM–GM. One idea per week, five problems each.</p></li>
-    <li><h3>Write full proofs</h3><p>Practice explaining every step. A correct idea with a gap in the proof loses points.</p></li>
-    <li><h3>Mix and compete</h3><p>Work through past national contests under time limits, then review every mistake.</p></li>
-  </ol>
-</section>
 
-<section id="practice">
-  <h2 class="title">Practice problems</h2>
-  <p class="sub">Try each problem on paper first. Open the solution only after a real attempt.</p>
-  <details><summary>Remainders of squares <span class="lvl">Beginner · Number theory</span></summary><div class="body"><p><b>Problem.</b> Prove that a perfect square leaves remainder 0 or 1 when divided by 4.</p><p><b>Solution.</b> An integer is either 2k or 2k+1. Then (2k)² = 4k², remainder 0. And (2k+1)² = 4k² + 4k + 1 = 4(k² + k) + 1, remainder 1.</p></div></details>
-  <details><summary>Two people with equal handshakes <span class="lvl">Beginner · Combinatorics</span></summary><div class="body"><p><b>Problem.</b> At a party of 10 or more people, show that at least two people shook the same number of hands.</p><p><b>Solution.</b> With n people, handshake counts range from 0 to n−1. But 0 and n−1 cannot both occur, since someone who shook everyone’s hand rules out someone who shook none. So only n−1 values are available for n people, and the pigeonhole principle gives a repeat.</p></div></details>
-  <details><summary>A first inequality <span class="lvl">Intermediate · Algebra</span></summary><div class="body"><p><b>Problem.</b> For positive a and b, prove that a/b + b/a ≥ 2.</p><p><b>Solution.</b> Multiply by ab: the claim becomes a² + b² ≥ 2ab. This is equivalent to (a − b)² ≥ 0, which is always true.</p></div></details>
-  <details><summary>Angle in a semicircle <span class="lvl">Beginner · Geometry</span></summary><div class="body"><p><b>Problem.</b> Point C lies on a circle with diameter AB. Prove that angle ACB is 90°.</p><p><b>Solution.</b> Let O be the center. Triangles OAC and OBC are isosceles, so the base angles are equal: call them x and y. The angles of triangle ABC sum to x + y + (x + y) = 180°, so x + y = 90°, which is angle ACB.</p></div></details>
-</section>
-</main>
-
-<footer>
-  <p>Olympiad Math Notebook. A free resource for students learning competition mathematics. Questions or problem suggestions? Add your contact email here.</p>
-</footer>
-</div>
-
-<script>
-(function(){
-  var hints=[
-    "Name the middle number n. What are the other four numbers in terms of n?",
-    "The five numbers are n−2, n−1, n, n+1, n+2.",
-    "Add them up. Notice that the −2 and +2 cancel, and so do −1 and +1.",
-    "The sum is 5n, which is a multiple of 5. Done."
-  ];
-  var list=document.getElementById('hints'),btn=document.getElementById('hintBtn'),i=0;
-  btn.addEventListener('click',function(){
-    if(i<hints.length){
-      var li=document.createElement('li');li.textContent=hints[i];list.appendChild(li);i++;
-      if(i===hints.length){btn.textContent='All hints shown';btn.disabled=true}
-      else if(i===hints.length-1){btn.textContent='Show the solution'}
-    }
-  });
-  document.getElementById('theme').addEventListener('click',function(){
-    var r=document.documentElement,dark=window.matchMedia('(prefers-color-scheme:dark)').matches;
-    var cur=r.getAttribute('data-theme')||(dark?'dark':'light');
-    r.setAttribute('data-theme',cur==='dark'?'light':'dark');
-  });
-})();
-</script>
+<section id="guide" class="wrap">
+          <h2>Study guide</h2>
+          <details><summary>How to use the library</summary>
+            <p><b>Theory</b> covers definitions and theorems. Read these before tackling harder problems.</p>
+            <p><b>Techniques</b> show a reusable method through a worked example.</p>
+            <p><b>Problems</b> include a hint and a worked solution. Try writing a proof before opening either.</p>
+            <a class="text-link" href="labs.html#geometry">Explore a construction in Math labs <span data-icon="arrowRight"></span></a>
+          </details>
+          <details id="plan"><summary>A study plan</summary>  <ol class="plan">
+    <li><b>Beginner items first.</b> Read each theory entry, then solve the Beginner problems in each topic.</li>
+    <li><b>One technique per week.</b> Read it, then do five problems that use it.</li>
+    <li><b>Write full proofs.</b> After reading a solution, close it and write it again in your own words.</li>
+    <li><b>Mix topics.</b> Filter by Intermediate and Advanced and solve problems from different topics.</li>
+  </ol></details>
+          <details id="contests"><summary>Competitions</summary>  <div class="grid">
+    <div class="box"><h3>IMO</h3><p>The International Mathematical Olympiad: two days, three proof problems per day, 4.5 hours each day, 7 points per problem.</p></div>
+    <div class="box"><h3>National and regional olympiads</h3><p>Usually the route to an IMO team. Proof-based, with problems like the ones in the library.</p></div>
+    <div class="box"><h3>AMC and AIME (US)</h3><p>Answer-based contests. Good practice for speed and ideas before you move on to proof-writing.</p></div>
+  </div>
+</details>
+        </section>
+      </main>
+      <footer class="colophon">
+      <div class="wrap foot-links">
+        <div><a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a><p>Olympiad mathematics</p><a href="#main">Back to top <span data-icon="arrowUp"></span></a></div>
+        <div><h3>Topics</h3><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+        <div><h3>Practice</h3><a href="challenge.html">Daily challenge</a><a href="practice.html">Practice studio</a><a href="puzzles.html">Proof puzzles</a><a href="labs.html">Math labs</a></div>
+        <div><h3>Study</h3><a href="index.html#guide">Study guide</a><a href="index.html#plan">Study plan</a><a href="progress.html">My progress</a><a href="progress.html#review">Saved materials</a><a href="admin.html">Content editor</a></div>
+      </div>
+    </footer>
+    </div>
+  </div>
 </body>
 </html>

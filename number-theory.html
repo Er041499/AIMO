@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free lessons, proof practice and interactive labs for olympiad mathematics.">
+  <title>Number theory · AIMO</title>
+  <script>try { const theme = localStorage.getItem('theme'); document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : 'light'; } catch {}</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/notebook.svg">
+  <script defer src="data.js"></script>
+  <script defer src="edition.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="chapter.css">
+  <script defer src="chapter.js"></script>
+</head>
+<body data-topic="Number theory" class="inner arithmetic">
+  <a class="skip btn btn-secondary" href="#main">Skip to content</a>
+  <div class="layout">
+    <header class="mast">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a>
+        <div class="utilities">
+          <button id="search-open" aria-label="Search AIMO" title="Search AIMO (/)" aria-haspopup="dialog"><span data-icon="search"></span></button>
+          <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"></button>
+          <a class="my-progress" href="progress.html"><span data-icon="chartNoAxesColumnIncreasing"></span>My progress</a>
+          <button id="menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Navigation" hidden></button>
+        </div>
+        <nav id="site-nav" aria-label="Main navigation">
+          <details class="topic-nav"><summary>Topics <span data-icon="chevronDown"></span></summary>
+            <div class="dropdown"><a href="index.html#topics">All topics</a><a href="number-theory.html" aria-current="page">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+          </details>
+          <a href="practice.html">Practice</a>
+          <a href="puzzles.html">Proof puzzles</a>
+          <a href="labs.html">Math labs</a>
+          <a href="index.html#guide">Study guide</a>
+          <a class="mobile-link" href="challenge.html">Daily challenge</a>
+          <a class="mobile-link" href="progress.html">My progress</a>
+        </nav>
+      </div>
+    </header>
+    <div class="workspace">
+      <main id="main" tabindex="-1">
+        <header class="chapter-cover">
+          <img class="chapter-engraving" src="assets/arithmetic.webp" alt="" width="1983" height="793" fetchpriority="high">
+          <svg class="chapter-sky" aria-hidden="true">
+            <defs>
+              <path id="north" d="M0 -9 Q.7 -.7 7 0 Q.7 .7 0 9 Q-.7 .7 -7 0 Q-.7 -.7 0 -9Z"/>
+              <pattern id="stars" width="365" height="147" patternUnits="userSpaceOnUse">
+                <circle cx="19" cy="38" r=".9"/><circle cx="65" cy="109" r=".8"/><circle cx="146" cy="77" r=".6"/><circle cx="125" cy="31" r="1"/><circle cx="205" cy="97" r="1"/>
+                <circle cx="246" cy="6" r=".8"/><circle cx="320" cy="49" r="1.2"/><circle cx="283" cy="133" r=".9"/><circle cx="352" cy="102" r=".8"/>
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#stars)" opacity=".64"/>
+            <use href="#north" x="37%" y="17%"/><use href="#north" x="48%" y="63%"/><use href="#north" x="3%" y="59%"/>
+          </svg>
+          <div class="chapter-wrap">
+            <a class="back-link" href="index.html#topics"><span data-icon="arrowLeft"></span>Topic library</a>
+            <h1>Number <em>theory</em></h1>
+            <p>Divisibility, primes and modular arithmetic.</p>
+            <div class="cover-actions">
+              <button id="random-problem" type="button"><span data-icon="shuffle"></span>Random problem</button>
+              <a href="labs.html#residues">Open math lab <span data-icon="arrowUpRight"></span></a>
+            </div>
+          </div>
+        </header>
+
+        <section class="chapter-wrap study" id="library" aria-label="Number theory materials">
+          <div class="drawer-bar">
+            <button id="show-index" type="button" aria-haspopup="dialog" aria-controls="chapter-drawer">
+              <span data-icon="listOrdered"></span> Contents <span data-icon="chevronDown"></span>
+            </button>
+            <span id="mobile-count"></span>
+          </div>
+
+          <aside id="chapter-rail" aria-label="Browse number theory">
+            <div id="chapter-index">
+              <div class="index-top">
+                <h2 id="contents-heading">Contents</h2>
+                <span id="completion"></span>
+                <button id="hide-index" class="quiet" type="button" aria-label="Close contents"><span data-icon="x"></span></button>
+              </div>
+              <progress id="chapter-meter" max="18" value="0" aria-label="Number theory completion"></progress>
+              <div class="index-tools">
+                <div class="find-lesson">
+                  <span data-icon="search"></span>
+                  <input id="fs" type="search" placeholder="Search lessons" aria-label="Search number theory lessons and problems" autocomplete="off">
+                </div>
+                <button id="show-filters" type="button" title="Filter and sort" aria-label="Filter and sort" aria-haspopup="dialog" aria-controls="chapter-filters">
+                  <span data-icon="slidersHorizontal"></span>
+                </button>
+              </div>
+              <div class="results-line" hidden>
+                <span id="result-summary" role="status"></span>
+                <button id="clear-all" type="button">Clear all</button>
+              </div>
+              <nav id="lesson-menu" aria-label="Number theory contents"></nav>
+            </div>
+          </aside>
+          <div class="lesson-column">
+            <div id="reader"></div>
+            <div class="no-match" hidden>
+              <span data-icon="search"></span>
+              <h2 tabindex="-1">No matching lessons</h2>
+              <p></p>
+              <button type="button" id="show-all" class="btn btn-secondary">Show all lessons</button>
+            </div>
+          </div>
+        </section>
+        <nav aria-label="Adjacent topics" class="chapter-wrap chapter-pager">
+          <a href="index.html#topics"><span data-icon="arrowLeft"></span>Topic library</a>
+          <a href="algebra.html">Algebra<span data-icon="arrowRight"></span></a>
+        </nav>
+        <dialog id="chapter-drawer" aria-labelledby="contents-heading"></dialog>
+        <dialog id="chapter-filters" aria-labelledby="filters-title">
+          <form id="filter-form">
+            <div class="filter-head">
+              <h2 id="filters-title">Filter and sort</h2>
+              <button class="quiet" type="button" aria-label="Close filters" id="cancel-filters"><span data-icon="x"></span></button>
+            </div>
+            <label>Subtopic<select id="fst" name="subtopic"><option value="">All subtopics</option></select></label>
+            <label>Material type<select id="fk" name="kind"><option value="">All types</option></select></label>
+            <label>Difficulty<select id="fl" name="level"><option value="">All levels</option></select></label>
+            <label>Sort by<select id="sort" name="sort">
+              <option value="">By level</option>
+              <option value="reverse">Hardest first</option>
+              <option value="kind">By type</option>
+              <option value="title">Title A–Z</option>
+            </select></label>
+            <div class="choices">
+              <label><input type="checkbox" id="saved" name="saved">Saved only</label>
+              <label><input type="checkbox" id="unfinished" name="unfinished">Unfinished only</label>
+            </div>
+            <div class="filter-footer">
+              <button id="reset-filters" type="button">Clear filters</button>
+              <button type="submit" class="btn" id="apply-filters">Show results</button>
+            </div>
+          </form>
+        </dialog>
+      </main>
+      <footer class="colophon">
+      <div class="wrap foot-links">
+        <div><a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a><p>Olympiad mathematics</p><a href="#main">Back to top <span data-icon="arrowUp"></span></a></div>
+        <div><h3>Topics</h3><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+        <div><h3>Practice</h3><a href="challenge.html">Daily challenge</a><a href="practice.html">Practice studio</a><a href="puzzles.html">Proof puzzles</a><a href="labs.html">Math labs</a></div>
+        <div><h3>Study</h3><a href="index.html#guide">Study guide</a><a href="index.html#plan">Study plan</a><a href="progress.html">My progress</a><a href="progress.html#review">Saved materials</a><a href="admin.html">Content editor</a></div>
+      </div>
+    </footer>
+    </div>
+  </div>
+</body>
+</html>
+

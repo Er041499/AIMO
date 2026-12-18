@@ -1,0 +1,137 @@
+/* Scoped to the three guided investigations. */
+.investigation {
+  --ochre:light-dark(#984612,#ffc37f);
+  --graphite:color-mix(in srgb,var(--accent) 34%,var(--line));
+  --tint:color-mix(in srgb,var(--accent) 8%,var(--bg));
+  display:grid;
+  grid-template-columns:minmax(0,1.55fr) minmax(330px,1fr);
+  gap:clamp(24px,4cqw,56px);
+  align-items:start;
+}
+.investigation :is(.assignment,.experiment) {min-width:0}
+.investigation figure {
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  background:radial-gradient(var(--line) .8px,transparent 1px) center/18px 18px,var(--surface);
+  overflow:hidden;
+}
+.investigation .fig-tools,.investigation .stages,.investigation .target,
+.investigation .sliders label,.investigation .answer span {display:flex;align-items:center;justify-content:space-between}
+.investigation .fig-tools {
+  padding:3px 18px;
+  background:color-mix(in srgb,var(--surface) 70%,var(--bg));
+  border-bottom:1px solid var(--line);
+  color:var(--muted);
+  font-size:.87rem;
+  font-weight:550;
+}
+.investigation .fig-tools button,.investigation button.clue {
+  background:none;border:0;color:var(--accent);padding-inline:4px;font-weight:550;font-size:.9rem;
+}
+.investigation button:is(.restart,.clue):hover {text-decoration:underline}
+.investigation .plot {
+  display:block;width:100%;height:clamp(310px,39cqw,435px);
+  user-select:none; -webkit-user-select:none;
+}
+.plot text {text-anchor:middle;dominant-baseline:central;fill:var(--ink);font:550 20px var(--sans);pointer-events:none}
+.plot .letter, .plot .math {font:italic 550 26px var(--serif);fill:var(--accent)}
+.plot .arc-value,.plot .letter {paint-order:stroke;stroke:var(--surface);stroke-width:6px}
+.plot .arc-value {font-size:19px;fill:var(--muted)}
+.plot .crossing {font-size:19px;stroke-width:4px}
+.plot .rim {stroke:var(--graphite);fill:none;stroke-width:2}
+.plot .quad {stroke:var(--accent);stroke-width:2.3;fill:color-mix(in srgb,var(--accent) 6%,transparent)}
+.plot .diagonal {stroke:var(--accent);stroke-width:1.6}
+.plot .mystery {stroke:var(--ochre);stroke-width:2;fill:color-mix(in srgb,var(--ochre) 15%,transparent)}
+.plot .unknown {fill:var(--ochre);font-weight:750;paint-order:stroke;stroke:var(--surface);stroke-width:2}
+.plot .fixed,.plot .center-dot,.plot .blue {fill:var(--accent)}
+.plot .moving {fill:var(--accent);stroke:var(--bg);stroke-width:3}
+.plot .handle {cursor:grab;touch-action:none;fill:transparent}
+.plot .handle:hover {fill:color-mix(in srgb,var(--accent) 10%,transparent)}
+.plot:has(.handle):active {cursor:grabbing}
+.plot .faint {fill:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.plot .amber {fill:var(--ochre)}
+.plot .number {fill:var(--ink);font-size:19px}
+.plot .connection {stroke:var(--accent);stroke-width:3.5}
+.plot .connection.other {stroke:var(--ochre);stroke-width:2.5;stroke-dasharray:7 6}
+.plot .connection.dim {opacity:.34}
+.plot .connection.heavy {stroke-width:5}
+.plot .marked {fill:color-mix(in srgb,var(--accent) 15%,transparent)}
+.plot .marked.other {fill:color-mix(in srgb,var(--ochre) 16%,transparent)}
+.plot .person {cursor:pointer;outline:none}
+.plot .halo {fill:transparent}
+.plot .person-dot {fill:var(--bg);stroke:var(--accent);stroke-width:2.5}
+.plot .person .degree {font:600 23px var(--sans);fill:var(--accent)}
+.plot .person:hover .person-dot {fill:var(--soft)}
+.plot .person.chosen .person-dot {fill:var(--accent)}
+.plot .person.chosen .degree {fill:var(--on-accent)}
+.plot .person:focus-visible .halo {stroke:var(--ochre);stroke-width:3}
+.investigation .readings {
+  display:flex;border-top:1px solid var(--line);padding:11px 0;
+  background:var(--bg);font-variant-numeric:tabular-nums;
+}
+.investigation .readings span {flex:1;text-align:center}
+.investigation .readings span+span {border-left:1px solid var(--line)}
+.investigation .readings small {display:block;font:500 .8rem/1.35 var(--sans)}
+.investigation .readings strong {color:var(--accent);font:550 1.45rem/1.32 var(--serif)}
+.investigation .instruction,.investigation .graph-status {font-size:.89rem;color:var(--muted);margin:14px 0}
+.investigation .sliders {display:flex;align-items:center;gap:5%;margin:0}
+.investigation .sliders>div {flex:1;min-width:0}
+.investigation .sliders label {gap:5px;font-size:.87rem}
+.investigation .sliders label span {font-size:1rem}
+.investigation .graph-tools {display:flex;gap:8px;flex-wrap:wrap}
+.investigation .graph-tools button {padding:7px 12px}
+.investigation .graph-status {color:var(--accent)}
+.investigation .stages {color:var(--muted);font-weight:550;font-size:.9rem}
+.investigation .stages>div {display:flex;gap:6px}
+.investigation .stages button {padding:0;width:41px;min-height:41px;background:none;border-color:var(--line);color:var(--accent);position:relative}
+.investigation .stages button:hover {border-color:var(--accent)}
+.investigation .stages [aria-current] {background:var(--accent);color:var(--on-accent)}
+.investigation .stages .passed:after {content:'✓';position:absolute;right:-4px;top:-5px;background:var(--success);border-radius:50%;font-size:11px;line-height:17px;width:17px;color:var(--bg)}
+.investigation h2 {font-size:clamp(1.75rem,3.1cqw,2.23rem);margin:22px 0 11px}
+.investigation .brief,.investigation .reason p {font-size:1rem;line-height:1.55}
+.investigation .conditions:not(:empty) {margin:18px 0;border-block:1px solid var(--line);padding:6px 0}
+.investigation .conditions small {display:block;text-align:right;padding-right:33px;font-size:.8rem}
+.investigation .target {gap:13px;min-height:38px;color:var(--muted);font-weight:550;font-variant-numeric:tabular-nums}
+.investigation .target span:first-child {margin-right:auto;color:var(--ink);font:550 1.13rem var(--serif)}
+.investigation .target.reached {color:var(--success)}
+.investigation .question {margin-top:16px;font:500 1.16rem/1.42 var(--serif)}
+.investigation .fields:not(:empty) {display:flex;gap:16px;margin-top:16px}
+.investigation .answer {flex:1;min-width:0}
+.investigation .answer span {gap:8px;font-size:1.2rem;margin-top:5px}
+.investigation .answer input {background:var(--bg);font-weight:500;font-size:1rem}
+.investigation .test-actions {display:flex;gap:20px;align-items:center;margin-block:20px}
+.investigation .test-actions .btn {min-height:45px}
+.investigation #lab-hint {border-left:2px solid var(--ochre);padding:5px 0 5px 15px;margin:0 0 18px;font-size:.95rem}
+.investigation .response:not(:empty) {margin-bottom:18px;font-size:.96rem;color:var(--ochre);font-weight:550}
+.investigation .response.correct {color:var(--success)}
+.investigation .reason summary {min-height:50px}
+.investigation .reason p {margin:0 0 14px}
+.investigation .reading {border-top:1px solid var(--line);display:flex;align-items:center;gap:10px;font-size:.91rem;font-weight:550;padding-block:14px}
+.investigation .reading:hover {text-decoration:underline}
+.investigation .advance {margin-top:10px}
+@container (max-width:850px) {
+  .investigation {grid-template-columns:minmax(0,1fr);gap:0}
+  .investigation .assignment {display:contents}
+  .investigation .stages {grid-row:1}
+  .investigation h2 {grid-row:2}
+  .investigation .brief {grid-row:3;margin-bottom:17px}
+  .investigation .experiment {grid-row:4}
+  .investigation .plot {height:auto;max-height:380px}
+  .investigation .sliders {gap:4%}
+  .investigation h2 {margin:14px 0 9px}
+}
+@container (max-width:480px) {
+  .investigation .brief {font-size:.94rem}
+  .investigation .fig-tools {padding:0 10px;font-size:.8rem}
+  .investigation .readings {padding:8px 0}
+  .investigation .readings small {font-size:.72rem}
+  .investigation .readings strong {font-size:1.15rem}
+  .investigation .instruction {margin:11px 0;font-size:.84rem}
+  .investigation .sliders label {font-size:.78rem;flex-wrap:wrap;gap:0 6px}
+  .investigation .sliders label span {font-size:.87rem}
+  .investigation .graph-tools {gap:6px}
+  .investigation .graph-tools button {font-size:.81rem;padding:6px 8px}
+  .investigation .test-actions {gap:13px}
+  .investigation .stages {font-size:.84rem}
+  .investigation .sliders .unfold {max-width:50%;font-size:.84rem}
+}

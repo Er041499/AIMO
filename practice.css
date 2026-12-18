@@ -1,0 +1,252 @@
+/* Practice setup and the shared daily / round writing desk. */
+.studio-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 24px;
+}
+.studio-heading #studio-guide { flex-basis: 100%; max-width: none; margin: 0; }
+.studio-heading #challenge-date,
+#round-meter {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  margin: 0;
+  color: var(--muted);
+  font-size: .91rem;
+}
+#round-meter progress { width: clamp(62px, 14vw, 132px); height: 6px; }
+#challenge-date svg, .proof-header svg, .proof-actions svg,
+.round-review svg, #shuffle svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+.practice-setup, .exercise {
+  display: grid;
+  align-items: start;
+  gap: clamp(28px, 4vw, 72px);
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  padding-top: clamp(24px, 3vw, 42px);
+  border-top: 1px solid var(--line);
+}
+.round-options { display: grid; gap: 26px; min-width: 0; container-type: inline-size; }
+.round-options fieldset {
+  min-width: 0;
+  border: none;
+  padding: 0;
+  margin: 0;
+}
+.round-options legend { padding: 0; }
+.round-options label, .round-options legend { font-weight: 600; font-size: .92rem; color: var(--ink); }
+.round-options .form-field { display: grid; gap: 9px; }
+.round-options select { width: 100%; min-height: 46px; font-weight: 500; }
+.level-choices {
+  margin-top: 9px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.25fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.level-choices label { display: block; position: relative; }
+.level-choices label span {
+  font-size: .86rem;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  min-height: 40px;
+  padding-inline: 4px;
+  color: var(--muted);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  transition: background .18s, color .18s;
+  cursor: pointer;
+}
+.level-choices input[type="radio"] {
+  margin: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: auto;
+  opacity: 0;
+  cursor: pointer;
+}
+.level-choices input:hover + span { color: var(--ink); background: var(--bg); }
+.level-choices input:checked + span {
+  color: var(--accent);
+  font-weight: 650;
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.level-choices input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+@container (width < 435px) {
+  .level-choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.start-actions, .proof-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  align-items: center;
+}
+.start-actions .btn { min-height: 46px; }
+#matching, #draft-status, #draft-guide, .problem-topic, #daily-done, .review-result {
+  font: 500 .84rem/1.5 var(--sans);
+  color: var(--muted);
+}
+#first-problem {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  overflow: hidden;
+  align-self: stretch;
+  padding: clamp(22px, 2.6vw, 38px);
+  background: var(--soft);
+  border-radius: var(--radius);
+  align-items: start;
+}
+.preview-art {
+  position: absolute;
+  inset: auto 0 0 auto;
+  width: min(45%, 186px);
+  height: auto;
+  color: var(--accent);
+  opacity: .55;
+  pointer-events: none;
+}
+#first-problem .preview-caption {
+  color: var(--accent);
+  text-transform: uppercase;
+  font-size: .73rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  margin: 0 0 24px;
+}
+#first-problem #shuffle {
+  color: var(--accent);
+  background: var(--bg);
+  border-color: transparent;
+  margin-top: auto;
+}
+#first-problem #shuffle:hover { border-color: var(--accent); }
+#preview-content { padding-bottom: 32px; }
+#preview-content:empty { display: none; }
+#first-problem:has(#shuffle[hidden]) .preview-art { display: none; }
+#first-problem:has(#shuffle[hidden]) #preview-content { padding-bottom: 0; }
+#preview-content .problem-topic { margin: 16px 0 0; }
+#preview-content h2, .question h2, .round-summary h2 {
+  margin: 0;
+  font: 560 clamp(1.58rem, 1.25rem + .65vw, 2rem)/1.22 var(--serif);
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+#preview-content .statement, .question .statement {
+  margin: 14px 0 0;
+  color: var(--ink);
+  font-size: clamp(1.1rem, 1rem + .35vw, 1.25rem);
+}
+.problem-topic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 0 0 16px;
+  color: var(--accent);
+  font-weight: 650;
+}
+.problem-topic span { display: inline-flex; align-items: center; color: var(--muted); font-weight: 500; }
+.problem-topic span::before {
+  content: "";
+  width: 3px;
+  height: 3px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.exercise { grid-template-columns: minmax(0, .84fr) minmax(0, 1.16fr); }
+.question, .proof { min-width: 0; }
+.proof-help { margin-top: 24px; }
+.proof { container-type: inline-size; }
+.proof-header, .proof-header label, .review-result,
+.proof-actions a, .round-review a, .round-summary h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.proof-header { justify-content: space-between; gap: 6px 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.proof-header label { margin: 0; font-weight: 650; font-size: 1rem; }
+.proof-header svg, .review-result svg { color: var(--accent); }
+.proof-editor {
+  border: 1px solid color-mix(in srgb, var(--line) 80%, var(--muted));
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: border-color .18s;
+}
+.proof-editor:has(textarea:focus) { border-color: var(--accent); outline: 2px solid color-mix(in srgb, var(--accent) 35%, var(--bg)); }
+.proof-editor textarea {
+  display: block;
+  width: 100%;
+  resize: vertical;
+  min-height: 192px;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 12px 18px;
+  font: 400 1.1rem/2rem var(--serif);
+  background: repeating-linear-gradient(transparent 0 31px, var(--line) 31px 32px) left top 10px / 100% 32px local;
+  color: var(--ink);
+}
+.proof-editor textarea:focus { outline: 0; box-shadow: none; }
+.proof-editor textarea::placeholder { color: var(--muted); opacity: 1; }
+#draft-guide { margin: 10px 0 0; font-size: .8rem; }
+.symbols {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  align-items: center;
+  padding: 5px;
+  gap: 2px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.symbols button {
+  border: none;
+  padding: 0;
+  width: 100%;
+  min-height: 38px;
+  font: 500 1.15rem/1 var(--serif);
+  color: var(--ink);
+  background: transparent;
+  border-radius: 6px;
+}
+@container (width < 440px) {
+  .symbols { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+.symbols button:is(:hover, :focus-visible) { background: var(--soft); color: var(--accent); }
+.proof-actions { margin-top: 26px; justify-content: flex-end; }
+.proof-actions a, .round-review a { color: var(--accent); font-weight: 600; font-size: .92rem; min-height: 42px; }
+.proof-actions a { margin-right: auto; }
+#daily-done { color: var(--success); }
+#daily-done:empty { display: none; }
+#daily-finish:disabled { opacity: 1; color: var(--success); background: var(--surface); border-color: var(--line); }
+.round-summary { max-width: 780px; }
+.round-summary h2 svg { width: 32px; height: 32px; color: var(--success); }
+.round-summary > p { margin: 10px 0; color: var(--muted); }
+.round-review { list-style: none; margin: 26px 0; padding: 0; }
+.round-review summary { flex-wrap: wrap; }
+.round-review summary span:first-child { flex: 1 1 52%; }
+.round-review .draft-review { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+@media (max-width: 800px), (960px <= width < 1000px) {
+  .practice-setup, .exercise { grid-template-columns: minmax(0, 1fr); }
+  .proof-help { margin-top: 18px; }
+  .round-options { gap: 19px; }
+}
+@media (max-width: 520px) {
+  .proof-actions { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .proof-actions .btn { grid-row: 1; }
+  .proof-actions a, #daily-done { justify-self: center; margin: 0; }
+  .proof-editor textarea { height: 216px; padding-inline: 14px; }
+
+  .round-review summary span:first-child { flex-basis: 80%; }
+}

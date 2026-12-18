@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free lessons, proof practice and interactive labs for olympiad mathematics.">
+  <title>Math labs · AIMO</title>
+  <script>try { const theme = localStorage.getItem('theme'); document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : 'light'; } catch {}</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="labs.css">
+  <link rel="icon" href="assets/notebook.svg">
+  <script defer src="data.js"></script>
+  <script defer src="edition.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="investigations.js"></script>
+  <script defer src="labs.js"></script>
+  <link rel="stylesheet" href="investigations.css">
+  <link rel="stylesheet" href="notebook.css">
+</head>
+<body class="inner">
+  <a class="skip btn btn-secondary" href="#main">Skip to content</a>
+  <div class="layout">
+    <header class="mast">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a>
+        <div class="utilities">
+          <button id="search-open" aria-label="Search AIMO" title="Search AIMO (/)" aria-haspopup="dialog"><span data-icon="search"></span></button>
+          <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"></button>
+          <a class="my-progress" href="progress.html"><span data-icon="chartNoAxesColumnIncreasing"></span>My progress</a>
+          <button id="menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Navigation" hidden></button>
+        </div>
+        <nav id="site-nav" aria-label="Main navigation">
+          <details class="topic-nav"><summary>Topics <span data-icon="chevronDown"></span></summary>
+            <div class="dropdown"><a href="index.html#topics">All topics</a><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+          </details>
+          <a href="practice.html">Practice</a>
+          <a href="puzzles.html">Proof puzzles</a>
+          <a href="labs.html" aria-current="page">Math labs</a>
+          <a href="index.html#guide">Study guide</a>
+          <a class="mobile-link" href="challenge.html">Daily challenge</a>
+          <a class="mobile-link" href="progress.html">My progress</a>
+        </nav>
+      </div>
+    </header>
+    <div class="workspace">
+      <main id="main" tabindex="-1">
+        <div class="page-intro lab-intro">
+          <h1>Math labs</h1>
+          <a class="btn btn-secondary" href="#geometry" id="open-board">
+            <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="6" r="3"/><path d="M12 2v1M10.5 9 5 21m8.5-12L19 21M4 13Q12 20 20 13"/></svg>
+            GeoGebra board
+          </a>
+        </div>
+        <div class="lab-area">
+          <nav id="lab-nav" class="lab-nav" aria-label="Choose a lab"></nav>
+          <select id="lab-select" aria-label="Choose a lab"></select>
+          <section id="geometry-lab" aria-labelledby="geometry-title" hidden>
+            <div class="board-heading">
+              <h2 id="geometry-title" tabindex="-1">GeoGebra board</h2>
+              <button type="button" id="expand-board" hidden>Full screen</button>
+            </div>
+            <iframe title="Interactive GeoGebra geometry construction board" class="construction-frame"></iframe>
+          </section>
+          <section id="lab-content" aria-labelledby="lab-title"></section>
+        </div>
+      </main>
+      <footer class="colophon">
+      <div class="wrap foot-links">
+        <div><a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a><p>Olympiad mathematics</p><a href="#main">Back to top <span data-icon="arrowUp"></span></a></div>
+        <div><h3>Topics</h3><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+        <div><h3>Practice</h3><a href="challenge.html">Daily challenge</a><a href="practice.html">Practice studio</a><a href="puzzles.html">Proof puzzles</a><a href="labs.html">Math labs</a></div>
+        <div><h3>Study</h3><a href="index.html#guide">Study guide</a><a href="index.html#plan">Study plan</a><a href="progress.html">My progress</a><a href="progress.html#review">Saved materials</a><a href="admin.html">Content editor</a></div>
+      </div>
+    </footer>
+    </div>
+  </div>
+</body>
+</html>

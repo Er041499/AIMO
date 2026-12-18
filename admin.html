@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Free lessons, proof practice and interactive labs for olympiad mathematics.">
+  <title>Content editor · AIMO</title>
+  <script>try { const theme = localStorage.getItem('theme'); document.documentElement.dataset.theme = theme === 'dark' || theme === 'light' ? theme : 'light'; } catch {}</script>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="assets/notebook.svg">
+  <script defer src="data.js"></script>
+  <script defer src="edition.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="icons.js"></script>
+  <script defer src="app.js"></script>
+  <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="admin.css">
+  <script defer src="admin.js"></script>
+</head>
+<body class="inner">
+  <a class="skip btn btn-secondary" href="#main">Skip to content</a>
+  <div class="layout">
+    <header class="mast">
+      <div class="topbar">
+        <a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a>
+        <div class="utilities">
+          <button id="search-open" aria-label="Search AIMO" title="Search AIMO (/)" aria-haspopup="dialog"><span data-icon="search"></span></button>
+          <button id="theme" type="button" aria-label="Dark mode" aria-pressed="false"></button>
+          <a class="my-progress" href="progress.html"><span data-icon="chartNoAxesColumnIncreasing"></span>My progress</a>
+          <button id="menu" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Navigation" hidden></button>
+        </div>
+        <nav id="site-nav" aria-label="Main navigation">
+          <details class="topic-nav"><summary>Topics <span data-icon="chevronDown"></span></summary>
+            <div class="dropdown"><a href="index.html#topics">All topics</a><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+          </details>
+          <a href="practice.html">Practice</a>
+          <a href="puzzles.html">Proof puzzles</a>
+          <a href="labs.html">Math labs</a>
+          <a href="index.html#guide">Study guide</a>
+          <a class="mobile-link" href="challenge.html">Daily challenge</a>
+          <a class="mobile-link" href="progress.html">My progress</a>
+        </nav>
+      </div>
+    </header>
+    <div class="workspace">
+      <main id="main" class="editor" tabindex="-1">
+  <header class="ed-head">
+    <div><h1>Content editor</h1><p>Edits stay in this browser until you export and publish them.</p></div>
+    <div class="ed-actions">
+      <button id="export"><span data-icon="files"></span>Export</button>
+      <button id="new" class="btn"><span data-icon="plus"></span>New material</button>
+    </div>
+  </header>
+  <p id="notice" role="status" hidden></p>
+  <div class="shelves">
+    <button id="active" aria-pressed="true">Library <span></span></button>
+    <button id="trash" aria-pressed="false">Trash <span></span></button>
+  </div>
+  <section aria-label="Browse materials">
+    <div class="ed-tools">
+      <label><span data-icon="search"></span><input type="search" id="find" placeholder="Search titles and text" aria-label="Search materials"></label>
+      <select id="topic" aria-label="Topic"><option value="">All topics</option></select>
+      <select id="kind" aria-label="Type"><option value="">All types</option></select>
+      <select id="level" aria-label="Level"><option value="">All levels</option></select>
+      <button id="clear">Clear</button>
+    </div>
+    <div class="ed-row ed-labels"><span>Material</span><span>Topic</span><span>Level</span><span>Actions</span></div>
+    <ul id="rows"></ul>
+    <p id="empty" hidden></p>
+    <div class="ed-page"><span id="total" role="status"></span><button id="prev" aria-label="Previous page"><span data-icon="arrowLeft"></span></button><button id="next" aria-label="Next page"><span data-icon="arrowRight"></span></button></div>
+  </section>
+  <dialog id="sheet" aria-labelledby="heading">
+    <div class="ed-bar"><h2 id="heading"></h2><button id="close" aria-label="Close"><span data-icon="x"></span></button></div>
+    <form id="edit">
+      <label>Title<input required maxlength="160" name="n"></label>
+      <div class="ed-fields">
+        <label>Topic<select name="t"></select></label>
+        <label>Subtopic (optional)<input name="st" list="subtopics" maxlength="100"></label>
+        <label>Type<select name="k"></select></label>
+        <label>Level<select name="l"></select></label>
+      </div>
+      <datalist id="subtopics"></datalist>
+      <p id="special" hidden>This lesson includes an interactive version. Changing its text, type, hint or solution replaces that version with plain text. Restore the original fields to bring it back.</p>
+      <label>Lesson or problem statement<textarea name="q" required rows="5"></textarea></label>
+      <label>Hint (optional)<textarea name="h" rows="2"></textarea></label>
+      <label>Worked solution (optional)<textarea name="s" rows="3"></textarea></label>
+      <div class="ed-actions"><button id="original" type="button">Load original</button><button type="button" id="cancel">Cancel</button><button class="btn" type="submit" id="save">Save changes</button></div>
+    </form>
+    <div id="detail"></div>
+    <p id="issue" role="alert" hidden></p>
+  </dialog>
+</main>
+
+      <footer class="colophon">
+      <div class="wrap foot-links">
+        <div><a class="brand" href="index.html" aria-label="AIMO home"><svg viewBox="-22 -22 44 44" fill="none" stroke="currentColor" stroke-width="1.15" aria-hidden="true"><ellipse rx="8" ry="21" transform="rotate(0)"/><ellipse rx="8" ry="21" transform="rotate(15)"/><ellipse rx="8" ry="21" transform="rotate(30)"/><ellipse rx="8" ry="21" transform="rotate(45)"/><ellipse rx="8" ry="21" transform="rotate(60)"/><ellipse rx="8" ry="21" transform="rotate(75)"/><ellipse rx="8" ry="21" transform="rotate(90)"/><ellipse rx="8" ry="21" transform="rotate(105)"/><ellipse rx="8" ry="21" transform="rotate(120)"/><ellipse rx="8" ry="21" transform="rotate(135)"/><ellipse rx="8" ry="21" transform="rotate(150)"/><ellipse rx="8" ry="21" transform="rotate(165)"/></svg>AIMO</a><p>Olympiad mathematics</p><a href="#main">Back to top <span data-icon="arrowUp"></span></a></div>
+        <div><h3>Topics</h3><a href="number-theory.html">Number theory</a>
+<a href="algebra.html">Algebra</a>
+<a href="combinatorics.html">Combinatorics</a>
+<a href="geometry.html">Geometry</a>
+<a href="proof-methods.html">Proof methods</a></div>
+        <div><h3>Practice</h3><a href="challenge.html">Daily challenge</a><a href="practice.html">Practice studio</a><a href="puzzles.html">Proof puzzles</a><a href="labs.html">Math labs</a></div>
+        <div><h3>Study</h3><a href="index.html#guide">Study guide</a><a href="index.html#plan">Study plan</a><a href="progress.html">My progress</a><a href="progress.html#review">Saved materials</a><a href="admin.html">Content editor</a></div>
+      </div>
+    </footer>
+    </div>
+  </div>
+</body>
+</html>
