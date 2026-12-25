@@ -621,7 +621,11 @@ const Lesson = (() => {
       output.innerHTML=ok?'Correct. '+rich(q.explanation):'Try again. '+rich(q.hint);
       output.classList.toggle('right',ok);
     }
-    buttons.forEach((button,i)=>button.onclick=()=>choose(i));
+    buttons.forEach((button,i)=>button.onclick=()=>{
+      if(attempts.get(item)===i)return;
+      choose(i);
+      Notebook.animateFeedback(output,'enter');
+    });
     if(attempts.has(item))choose(attempts.get(item));
   }
 

@@ -1,0 +1,175 @@
+body {
+  height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;
+  --paper:#fff1d6;--desk:#eee9dc;--rule:#d7d1c2;--pad:clamp(12px,2.45vh,28px);
+}
+[data-theme=dark] body {--desk:#081224;--rule:#2f425e}
+header,.tools,.pager-tools,.zoom-tools,#jump,.dialog-heading {display:flex;align-items:center}
+header {background:#063893;color:var(--paper);padding:10px clamp(14px,2.6vw,46px);gap:8px;min-height:72px;flex:none}
+header a,header button,.tools button,#close-pages {
+  font:560 .9rem/1.4 var(--sans);display:inline-flex;align-items:center;justify-content:center;
+  flex:none;color:inherit;gap:8px;min-height:40px;min-width:40px;padding:8px;
+  border-radius:6px;background:transparent;border:1px solid transparent
+}
+header :is(button,a):hover:not(:disabled),header button[aria-pressed=true] {background:#ffffff19;border-color:transparent;color:white}
+header :focus-visible {outline-color:var(--paper)}
+header .icon,.tools .icon {width:20px;height:20px}
+#download,#original {border-color:#fff1d687;padding-inline:14px;margin-left:8px}
+.book-info {flex:1;min-width:0;padding:0 0 1px clamp(14px,1.8vw,30px);margin:0 5px 0 clamp(6px,1.2vw,22px);border-left:1px solid #fff1d65c}
+.book-info h1,.book-info p {overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.book-info h1 {font:500 clamp(1.12rem,1.55vw,1.5rem)/1.22 var(--serif);letter-spacing:-.02em;color:#fffbef}
+.book-info p {font-size:.82rem;opacity:.93}
+.tools {background:var(--bg);border-bottom:1px solid var(--rule);flex:none;flex-wrap:nowrap;gap:0;justify-content:space-between;padding:7px clamp(12px,2.6vw,46px);color:var(--accent);position:relative}
+.tools button:first-child {margin-left:0}
+.tools button:hover:not(:disabled),#close-pages:hover {background:var(--soft);border-color:transparent}
+.tools button:disabled {opacity:.42}
+.pager-tools {position:absolute;left:50%;transform:translateX(-50%);gap:5px}
+#jump {font-variant-numeric:tabular-nums;color:var(--muted);gap:9px;font-size:.91rem}
+#jump,.pager-tools,#page-number {flex:none}
+#page-number {font:600 .92rem var(--sans);color:var(--accent);min-height:34px;width:4.1em;min-width:3em;padding:4px 1px;text-align:center;border-radius:5px;font-variant-numeric:tabular-nums}
+#prev .icon {transform:rotate(180deg)}
+#scale {font-variant-numeric:tabular-nums;min-width:4.5em}
+#fit {margin-left:12px}
+#line {position:absolute;inset:auto 0 -1px;height:2px;background:var(--accent);transform:scaleX(0);transform-origin:left;pointer-events:none}
+#reading {
+  flex:1;min-height:0;width:100%;padding:0;overflow:auto;overscroll-behavior:contain;
+  background-color:var(--desk);
+  background-image:radial-gradient(color-mix(in srgb,var(--accent) 12%,transparent) .8px,transparent .9px);
+  background-size:17px 17px;position:relative;outline-offset:-3px;overflow-anchor:none
+}
+#desk {display:flex;min-width:100%;min-height:100%;width:max-content;align-items:center;justify-content:center;padding:var(--pad)}
+.sheet {background:#fff;position:relative;flex:none;box-shadow:0 0 0 1px #112b4a10,0 2px 4px #061e4512,0 12px 30px -7px #0d264833;overflow:hidden}
+.sheet canvas {display:block;width:100%;height:100%}
+#message {max-width:490px;padding:32px;text-align:center;margin:clamp(22px,14vh,180px) auto 0}
+#message>.icon {width:56px;height:56px;color:var(--accent);stroke-width:1.2}
+#message h2 {font-size:1.9rem;letter-spacing:-.04em;margin:20px 0 10px;color:var(--accent)}
+#detail {color:var(--muted)}
+#return-link {margin-top:12px}
+#external {display:flex;height:100%;flex-direction:column}
+#frame-note {padding:9px 18px;text-align:center;font-size:.88rem;background:var(--bg);color:var(--muted);border-bottom:1px solid var(--line)}
+#web-book {width:100%;flex:1;background:white;min-height:0;border:none;color-scheme:light}
+dialog {width:min(93%,760px);max-height:90dvh;padding:0;background:var(--bg);color:var(--ink);border:0;border-radius:10px}
+dialog::backdrop {background:#071b40a6}
+.dialog-heading {gap:16px;flex:none;padding:15px 20px 15px 28px;border-bottom:1px solid var(--line)}
+dialog h2 {font-weight:500;letter-spacing:-.04em;color:var(--accent)}
+#pages {
+  width:min(94vw,924px);max-height:90vh;max-height:90dvh;overflow:hidden;
+  border:1px solid var(--line);border-radius:14px;box-shadow:0 20px 80px #03112c45
+}
+#pages[open] {display:flex;flex-direction:column}
+#pages-heading {margin-right:auto}
+#page-finder {display:flex;align-items:center;gap:9px;color:var(--muted);font-size:.91rem;font-variant-numeric:tabular-nums}
+#page-finder label {white-space:nowrap}
+#page-jump {width:4em;min-height:36px;padding:5px 3px;text-align:center;color:var(--ink);font:600 1rem var(--sans);border-radius:6px}
+#page-finder button {padding:6px;min-width:36px;min-height:36px;background:var(--accent);color:var(--on-accent);border:0;border-radius:6px}
+#page-finder button:hover {background:var(--hover)}
+#close-pages {color:var(--muted)}
+#close-pages .icon {width:21px;height:21px}
+/* A row must keep its full paper + caption height, even for thousands of pages. */
+#thumbnails {
+  display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));
+  grid-auto-rows:max-content;align-content:start;gap:20px 26px;padding:28px;
+  overflow-y:auto;min-height:0;overscroll-behavior:contain;scroll-padding:16px;
+  scrollbar-color:var(--field) transparent;background:color-mix(in srgb,var(--desk) 66%,var(--bg))
+}
+#thumbnails button {
+  display:grid;grid-template-columns:minmax(0,1fr);gap:10px;position:relative;
+  width:100%;height:max-content;min-height:0;padding:0;border:0;border-radius:3px;
+  background:none;color:var(--muted);font-size:.875rem;font-variant-numeric:tabular-nums
+}
+#thumbnails button:focus-visible {outline-offset:5px;outline-width:2px}
+#thumbnails button[aria-current]:focus-visible .page-preview {outline:none}
+#thumbnails .page-preview {
+  position:relative;width:100%;aspect-ratio:3/4;overflow:hidden;display:grid;place-items:center;
+  background:color-mix(in srgb,var(--ink) 5%,transparent);border-radius:3px
+}
+#thumbnails canvas {
+  display:block;position:absolute;inset:0;margin:auto;max-width:100%;max-height:100%;
+  box-shadow:0 1px 5px #08183122;background:white
+}
+#thumbnails .page-caption {
+  display:flex;align-items:center;justify-content:center;gap:5px;justify-self:center;
+  border-radius:6px;min-width:34px;line-height:24px;padding-inline:8px
+}
+#thumbnails .page-caption .icon {width:14px;height:14px}
+#thumbnails button:is(:hover,:focus-visible) {color:var(--accent)}
+#thumbnails button:hover:not([aria-current]) .page-preview {box-shadow:0 0 0 1px var(--accent)}
+#thumbnails button[aria-current] .page-preview {outline:2px solid var(--accent);outline-offset:3px}
+#thumbnails button[aria-current] .page-caption {background:var(--accent);color:var(--on-accent)}
+#thumbnails .page-preview:empty::before {
+  content:"";width:65%;height:48%;background:repeating-linear-gradient(var(--line) 0 3px,transparent 3px 12px);
+  opacity:.56
+}
+#thumbnails .page-preview.unavailable::before {content:"No preview";height:auto;width:auto;background:none;opacity:1;font-weight:500}
+@media(max-width:740px) {
+  #thumbnails {grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:16px 20px;padding:20px}
+  .dialog-heading {padding:10px 12px 10px 20px;gap:10px}
+}
+@media(max-width:480px) {
+  #pages {width:96vw;max-width:96vw;max-height:94dvh}
+  #pages-heading {font-size:1.44rem}
+  .dialog-heading {padding:10px 6px 10px 16px;gap:6px}
+  #page-finder {gap:6px;font-size:.83rem}
+  #page-jump {width:3.4em}
+  #page-finder label {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+  #thumbnails {grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;padding:18px}
+}
+#password {width:min(94%,395px);padding:24px}
+#unlock {display:grid;gap:12px}
+#unlock div {display:flex;gap:10px;justify-content:flex-end;margin-top:8px}
+#wrong-password {color:var(--danger)}
+/* Selection geometry follows Mozilla PDF.js's TextLayer positioning variables. */
+.textLayer {
+  color-scheme:only light;position:absolute;inset:0;overflow:clip;line-height:1;letter-spacing:normal;
+  text-align:initial;word-spacing:normal;-webkit-text-size-adjust:none;text-size-adjust:none;forced-color-adjust:none;
+  transform-origin:0 0;--min-font-size:1;--min-font-size-inv:calc(1 / var(--min-font-size));
+  --text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));
+  --scale-round-x:1px;--scale-round-y:1px
+}
+.textLayer :is(span,br) {color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0 0;-webkit-user-select:text;user-select:text}
+.textLayer span:not(.markedContent) {
+  font-size:calc(var(--text-scale-factor) * var(--font-height,0px));
+  transform:rotate(var(--rotate,0deg)) scaleX(var(--scale-x,1)) scale(var(--min-font-size-inv))
+}
+.textLayer .markedContent {display:contents}
+.textLayer ::selection {background:#3479d74d;color:transparent}
+.textLayer[data-main-rotation="90"] {transform:rotate(90deg) translateY(-100%)}
+.textLayer[data-main-rotation="180"] {transform:rotate(180deg) translate(-100%,-100%)}
+.textLayer[data-main-rotation="270"] {transform:rotate(270deg) translateX(-100%)}
+@media(prefers-reduced-motion:no-preference){
+  #line {transition:transform 150ms ease-out}
+  dialog[open] {animation:reveal 150ms ease-out}
+}
+@media(max-width:860px){
+  #fit span,#browse span,#download span,#original span {display:none}
+  #download,#original {margin-left:0;padding-inline:8px}
+  #fit {margin-left:0}
+  .pager-tools {position:static;transform:none}
+  header {min-height:62px;gap:3px}
+}
+@media(max-width:560px){
+  header {padding:7px 9px}
+  #shelf span {display:none}
+  .book-info {padding-inline-start:10px;margin-left:0}
+  .book-info h1 {font-size:1.05rem}
+  .book-info p {font-size:.78rem}
+  .tools {padding:5px 7px}
+  #page-number {width:3.2em;font-size:1rem;min-height:35px}
+  .pager-tools {gap:0}
+  #jump {gap:5px;font-size:.84rem}
+  .tools button {padding-inline:4px;min-width:36px}
+  #scale {min-width:3.35em;font-size:.83rem}
+  body {--pad:7px}
+}
+@media(max-width:375px){
+  #fullscreen {display:none}
+  .tools {padding-inline:3px}
+  .tools button {min-width:32px}
+  #scale {min-width:3em;padding-inline:1px}
+  #page-number {width:2.65em}
+  #jump {gap:3px;font-size:.78rem}
+}
+@media(max-height:480px){
+  header {min-height:48px;padding-block:3px}
+  .tools {padding-block:2px}
+}
+

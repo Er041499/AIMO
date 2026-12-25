@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books · Library studio · AIMO</title>
+  <script>try { document.documentElement.dataset.theme=localStorage.getItem('theme')==='dark'?'dark':'light'; } catch {}</script>
+  <link rel="icon" href="assets/notebook.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="books.css">
+  <script defer src="data.js"></script>
+  <script defer src="edition.js"></script>
+  <script defer src="catalog.js"></script>
+  <script defer src="icons.js"></script>
+  <link rel="stylesheet" href="account.css">
+  <script defer src="firebase-config.js"></script>
+  <script defer src="cloud.js" data-scripts="app.js book-list.js book-store.js book-zip.js books.js book-editor.js"></script>
+</head>
+<body id="studio" class="book-room">
+  <a class="skip btn" href="#main">Skip to books</a>
+  <header class="studio-bar">
+    <a href="index.html" class="brand" aria-label="AIMO home"><img src="assets/notebook.svg" alt="">AIMO</a>
+    <h1>Library studio</h1>
+    <div class="studio-actions">
+      <a id="view-site" href="index.html">View site <span data-icon="arrowUpRight"></span></a>
+      <button class="tool" id="theme" aria-label="Dark mode" aria-pressed="false"></button>
+      <button id="export" title="Export books" aria-label="Export books" disabled><span data-icon="download"></span><span>Export</span></button>
+      <button id="new" aria-label="Add book" disabled><span data-icon="plus"></span>Add<span> book</span></button>
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    <div class="shelf-wrap">
+      <a href="admin.html" class="text-link"><span data-icon="arrowLeft"></span> Materials</a>
+      <div class="book-top">
+        <h2>Books <span id="book-count"></span></h2>
+        <div class="book-tools" hidden>
+          <label class="search"><span data-icon="search"></span><input id="book-search" type="search" aria-label="Search books" placeholder="Search titles and authors" autocomplete="off"><kbd>/</kbd></label>
+          <select id="book-filter" aria-label="Filter books by topic"><option value="">All topics</option></select>
+        </div>
+      </div>
+      <p id="book-warning" role="alert" hidden></p>
+      <p class="visually-hidden" role="status" id="book-result"></p>
+      <section id="blank-shelf" aria-labelledby="shelf-heading" hidden>
+        <div>
+          <h3 id="shelf-heading">Add your first book</h3>
+          <p>Keep textbooks, olympiad collections and your own notes together. Choose a PDF or link to an online book.</p>
+          <div class="shelf-buttons">
+            <button class="btn" id="first-pdf"><span data-icon="bookOpen"></span>Add PDF</button>
+            <button id="first-url">Add a link<span data-icon="arrowUpRight"></span></button>
+          </div>
+        </div>
+        <div id="book-art" aria-hidden="true"></div>
+      </section>
+      <div id="book-rows"></div>
+      <div id="no-books" hidden><p>No books match these filters.</p><button class="tool" id="book-clear">Clear filters</button></div>
+      <footer class="book-foot"><span data-icon="notebookPen"></span><p>Changes stay in this browser. Use <b>Export</b> to share books on your site.</p></footer>
+    </div>
+  </main>
+
+  <dialog id="book-dialog" aria-labelledby="book-heading">
+    <form id="book-form">
+      <div class="line">
+        <h2 id="book-heading">Add book</h2>
+        <button type="button" class="tool" id="book-close" aria-label="Close"><span data-icon="x"></span></button>
+      </div>
+      <fieldset class="book-source">
+        <legend class="visually-hidden">Book source</legend>
+        <label><input type="radio" name="source" value="pdf" checked><span>PDF file</span></label>
+        <label><input type="radio" name="source" value="link"><span>Web link</span></label>
+      </fieldset>
+      <div id="file-input">
+        <label id="drop-book">
+          <input type="file" accept=".pdf,application/pdf" id="pdf-file" aria-label="Choose PDF">
+          <span data-icon="files"></span>
+          <span><strong id="pdf-name">Choose a PDF</strong><small id="pdf-size">or drop it here</small></span>
+        </label>
+      </div>
+      <label class="form-field" id="link-input" hidden>Book link<input id="book-url" type="url" placeholder="https://…" maxlength="2048" autocomplete="off" disabled></label>
+      <label class="form-field">Title<input id="book-title" required maxlength="180" placeholder="Book title" autocomplete="off"></label>
+      <div class="book-meta">
+        <label class="form-field">Author<input id="book-author" maxlength="140" autocomplete="off" placeholder="Optional"></label>
+        <label class="form-field">Topic<input id="book-topic" list="book-topics" maxlength="90" autocomplete="off" placeholder="Choose or type a topic"></label>
+        <datalist id="book-topics"></datalist>
+      </div>
+      <label class="form-field">Description<textarea id="book-description" rows="3" maxlength="1200" placeholder="Optional notes for readers"></textarea></label>
+      <p role="alert" id="book-error" hidden></p>
+      <div class="book-bottom">
+        <button type="button" id="book-cancel">Cancel</button>
+        <button type="submit" id="book-save" class="btn">Add book</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="confirm" aria-labelledby="question">
+    <h2 id="question"></h2>
+    <div id="description"></div>
+    <p role="alert" id="action-error" hidden></p>
+    <div class="studio-actions">
+      <button id="cancel" autofocus>Cancel</button>
+      <button class="btn" id="accept">Confirm</button>
+    </div>
+  </dialog>
+  <div id="notice" role="status" hidden></div>
+</body>
+</html>
+

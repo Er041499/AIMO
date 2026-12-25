@@ -305,12 +305,13 @@
   }
   function begin(data,base=null,draft=null){
     if(!safeToLeave())return false;
+    const returnTo=writing?.returnTo ?? selected;
     selected=shelf==='drafts'&&draft?draft.key:base?keyOf(base):null;
     preview=false;
     showItem();
     form.hidden=false;$('reading').hidden=true;
     composer.load(data,base);
-    writing={base,key:draft?.key||'d'+uid(),initial:JSON.stringify(composer.values()),saved:!!draft};
+    writing={base,returnTo,key:draft?.key||'d'+uid(),initial:JSON.stringify(composer.values()),saved:!!draft};
     writeTools();
     renderRows(true);
     scroller.scrollTop=0;
@@ -341,11 +342,12 @@
   function back(){
     if(!safeToLeave())return;
     if(writing){
-      const m=writing.base;
+      const previous=writing.base ? keyOf(writing.base) : writing.returnTo;
       writing=null;preview=false;selected=null;
-      if(shelf==='drafts')empty();
-      else if(m&&matches().includes(m))read(m,false);
-      else switchShelf('library');
+      // Leaving a new draft must not reset the shelf, search or filters.
+      const visible=matches();
+      if(shelf==='drafts'||!visible.length)empty();
+      else read(visible.find(m=>keyOf(m)===previous)||visible[0],false);
       renderRows(true);
     }
     if(compact.matches){
@@ -442,6 +444,7 @@
     const active=changes.filter(x=>!x.deleted),deleted=changes.filter(x=>x.deleted);
     container.innerHTML=`<p>${count(active.length,'saved change')} · ${count(deleted.length,'removal')}</p>
       <p>Replace <b>edition.js</b> in the AIMO folder with this download. Publish the updated folder to share it.</p>
+      <p>Books have their own export in <a href="books.html">Books</a>.</p>
       <p>The export excludes drafts, study progress and the contents of deleted custom materials. A new edition starts with an empty Trash.</p>`;
     if(drafts.size)container.insertAdjacentHTML('beforeend',`<p><b>${count(drafts.size,'draft')} left out.</b> Save any drafts you want to include before exporting.</p>`);
     ask('Export library',container,'Download edition.js',download);
@@ -486,7 +489,7 @@
   };
   $('find').onkeydown=e=>{
     if(e.key==='Enter'||e.key==='ArrowDown'){
-      const first=$('rows').querySelector('button');
+      const first=$('rows').querySelector('button[data-id]');
       if(!first)return;
       const group=first.closest('details');
       if(group)group.open=true;

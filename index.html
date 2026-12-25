@@ -2,6 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>
+    // Some static servers shorten /site/index.html to /site. Keep relative assets inside the folder.
+    if (location.pathname.endsWith('/site')) {
+      history.replaceState(history.state, '', location.pathname + '/' + location.search + location.hash);
+    }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Free lessons, proof practice and interactive labs for olympiad mathematics.">
   <title>AIMO</title>
@@ -13,9 +19,11 @@
   <script defer src="edition.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="icons.js"></script>
-  <script defer src="app.js"></script>
-  <script defer src="illustration.js"></script>
+  <link rel="stylesheet" href="books.css">
   <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="account.css">
+  <script defer src="firebase-config.js"></script>
+  <script defer src="cloud.js" data-scripts="app.js book-list.js book-store.js books.js illustration.js"></script>
 </head>
 <body class="home">
   <a class="skip btn btn-secondary" href="#main">Skip to content</a>
@@ -64,19 +72,19 @@
     <div class="golden scheme" aria-hidden="true"><svg aria-hidden="true" viewBox="0 0 266 196" fill="none" stroke="currentColor">
       <g transform="translate(18 19)">
         <path opacity=".65" d="M0 0H228.14V141H0ZM141 0V141M141 87.14H228.14M174.28 87.14V141M141 107.72H174.28M161.58 87.14V107.72M161.58 99.86H174.3V87.14M166.44 99.86V107.72"/>
-        <path stroke-width="1.85" d="M0 141A141 141 0 0 1 141 0 A87.14 87.14 0 0 1 228.14 87.14 A53.86 53.86 0 0 1 174.28 141 A33.28 33.28 0 0 1 141 107.72 A20.58 20.58 0 0 1 161.58 87.14 A12.72 12.72 0 0 1 174.3 99.86 A7.86 7.86 0 0 1 166.44 107.72 A4.86 4.86 0 0 1 161.58 102.86 A3 3 0 0 1 164.58 99.86"/>
+        <path class="trace" pathLength="1" stroke-width="1.85" d="M0 141A141 141 0 0 1 141 0 A87.14 87.14 0 0 1 228.14 87.14 A53.86 53.86 0 0 1 174.28 141 A33.28 33.28 0 0 1 141 107.72 A20.58 20.58 0 0 1 161.58 87.14 A12.72 12.72 0 0 1 174.3 99.86 A7.86 7.86 0 0 1 166.44 107.72 A4.86 4.86 0 0 1 161.58 102.86 A3 3 0 0 1 164.58 99.86"/>
         <path stroke-dasharray="4 5" opacity=".52" d="M-10 147L239 -7M136 -8L233 149"/>
         <g fill="currentColor"><circle cy="141" r="2.7"/><circle cx="141" r="2.7"/><circle cx="228.14" cy="87.14" r="2.7"/></g>
         <text x="61" y="171">φ ≈ 1.618</text>
       </g>
     </svg></div>
-    <a href="geometry.html#material-54" class="angle-sketch scheme" aria-label="Explore inscribed angles" title="Explore inscribed angles"><svg aria-hidden="true" viewBox="0 0 246 210" fill="none" stroke="currentColor">
+    <a href="geometry.html#material-54" class="angle-sketch scheme" aria-label="Explore inscribed angles using points A B C O" title="Explore inscribed angles"><svg aria-hidden="true" viewBox="0 0 246 210" fill="none" stroke="currentColor">
       <circle cx="123" cy="108" r="82" opacity=".76"/>
       <path stroke-dasharray="4 5" opacity=".65" d="M95 2L152 215M14 138L226 80M104 28L123 108 55 154M123 108L201 133"/>
-      <path stroke-width="1.8" d="M104 28L55 154 201 133Z"/>
+      <path class="trace" pathLength="1" stroke-width="1.8" d="M104 28L55 154 201 133Z"/>
       <path d="M96 48Q109 54 118 43M63 133Q78 139 77 151M186 117Q178 126 180 136"/>
       <g fill="currentColor"><circle cx="104" cy="28" r="3"/><circle cx="55" cy="154" r="3"/><circle cx="201" cy="133" r="3"/><circle cx="123" cy="108" r="2"/></g>
-      <text x="81" y="21">A</text><text x="33" y="171">B</text><text x="212" y="144">C</text><text x="129" y="101">O</text>
+      <text x="81" y="21">A </text><text x="33" y="171">B </text><text x="212" y="144">C </text><text x="129" y="101">O</text>
     </svg></a>
   </div>
   <div class="cover-copy">
@@ -92,6 +100,13 @@
 <section class="wrap" id="topics" aria-labelledby="topics-title" tabindex="-1">
   <h2 id="topics-title" class="ornament">Topic library</h2>
   <div id="topic-grid"></div>
+</section>
+<section class="wrap" id="home-books" hidden aria-labelledby="books-title">
+  <div class="section-head">
+    <h2 id="books-title">Books</h2>
+    <a href="books.html">View all books <span data-icon="arrowRight"></span></a>
+  </div>
+  <div id="home-shelf"></div>
 </section>
 <section class="wrap today" aria-label="Daily challenge">
   <div class="daily">

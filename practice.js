@@ -1,30 +1,43 @@
 'use strict';
 
 (() => {
-  const { $, read, write, keys, itemKey, status, update, escape, materialLink,
-    problems, animateFeedback, icon, exercise, bindDraft } = Notebook;
+  const { $, write, keys, itemKey, status, update, escape, materialLink,
+    problems, practiceRound, roundResults: results, animateFeedback, icon, exercise, bindDraft } = Notebook;
   const byKey = new Map(problems.map(item => [itemKey(item), item]));
-  const results = ['Solved', 'Saved for review'];
   const panel = $('round');
   const form = $('setup');
   const start = form.querySelector('[type="submit"]');
-  let round;
+  const replace = $('replace-round');
+  const replaceNote = $('replace-note').textContent;
+  let round = practiceRound();
   let first;
 
-  function restore(value) {
-    if (!Array.isArray(value?.entries) || !value.entries.length ||
-        !Number.isInteger(value.index) || value.index < 0 || value.index > value.entries.length ||
-        !value.entries.every((entry, i) => byKey.has(entry?.key) && (i >= value.index || results.includes(entry.result)))) {
-      return null;
+  // An unresolved round is not an empty round. Let students explore the
+  // choices, but don't silently discard an older draft while restoring it.
+  const unknownRound = () => AimoCloud.loading || (AimoCloud.user && !AimoCloud.hasSnapshot(keys.round));
+  let checking = !!unknownRound();
+  if (checking) {
+    const deadline = setTimeout(finishCheck,4500);
+    function finishCheck() {
+      checking = false;
+      clearTimeout(deadline);
+      document.removeEventListener('aimo:sync', checkRound);
+      window.removeEventListener('offline', finishCheck);
+      if (!form.hidden) preview();
     }
-    return {...value, entries: value.entries.map(entry => ({
-      ...entry, draft: typeof entry.draft === 'string' ? entry.draft : ''
-    }))};
+    function checkRound() {
+      if (!unknownRound() || !navigator.onLine) finishCheck();
+    }
+    AimoCloud.ready.then(checkRound);
+    document.addEventListener('aimo:sync', checkRound);
+    window.addEventListener('offline', finishCheck);
   }
 
   TOPICS.forEach(topic => $('topic').add(new Option(topic.name, topic.name)));
-  const mode = new URLSearchParams(location.search).get('pool');
-  if (['all', 'saved', 'new'].includes(mode)) $('pool').value = mode;
+  const url = new URL(location.href);
+  const mode = url.searchParams.get('pool');
+  const requestedSet = ['all', 'saved', 'new'].includes(mode);
+  if (requestedSet) $('pool').value = mode;
   start.innerHTML = 'Start round' + icon('arrowRight');
   $('shuffle').innerHTML = icon('shuffle') + 'Shuffle';
 
@@ -46,9 +59,10 @@
   function preview(shuffle = false) {
     const matches = matchingProblems();
     const count = Math.min(3, matches.length);
-    start.disabled = !count;
+    start.disabled = !count || checking;
     $('shuffle').hidden = matches.length < 2;
     $('matching').textContent =
+      checking ? 'Checking for a saved round…' :
       !count ? 'No matching problems' :
       count === 1 ? '1 problem' :
       `${count} of ${matches.length} problems`;
@@ -70,13 +84,75 @@
     if (shuffle) animateFeedback(content, 'enter');
   }
 
+  function setup(focus = false) {
+    panel.hidden = true;
+    $('round-meter').hidden = true;
+    $('studio-guide').hidden = false;
+    $('round-return').hidden = !round;
+    if (round) {
+      const pending = round.index < round.entries.length;
+      $('round-note').textContent = pending
+        ? `Round paused at problem ${round.index + 1} of ${round.entries.length}.`
+        : 'Your last round is ready to review.';
+      $('resume-round').innerHTML = (pending ? 'Resume round' : 'Review round') + icon('arrowRight');
+    }
+    form.hidden = false;
+    preview();
+    if (focus) {
+      $('main').scrollIntoView({block: 'start'});
+      $('topic').focus({preventScroll: true});
+      animateFeedback(form, 'enter');
+    }
+  }
+
+  $('resume-round').addEventListener('click', () => render(true));
   form.addEventListener('change', () => preview());
   $('shuffle').addEventListener('click', () => preview(true));
   window.addEventListener('storage', event => {
     if (!form.hidden && (!event.key || event.key === keys.progress)) preview();
+    if (!event.key || event.key === keys.round) {
+      if (replace.open) replace.close('cancel');
+      const latest = practiceRound();
+      const resume=!requestedSet && !round && latest && latest.index<latest.entries.length;
+      if(resume && panel.hidden && !form.contains(document.activeElement)){
+        round=latest;
+        render(false);
+        return;
+      }
+      if (panel.hidden || !latest) {
+        round = latest;
+        setup();
+      } else if (latest.index === round.index && latest.entries.length === round.entries.length &&
+          latest.entries.every((entry, i) => entry.key === round.entries[i].key) && $('draft')) {
+        // Keep the existing input and caret when another tab saves the same round.
+        latest.entries.forEach((entry, i) => Object.assign(round.entries[i], entry));
+        const draft = round.entries[round.index].draft;
+        if ($('draft').value !== draft) {
+          $('draft').value = draft;
+          $('draft-status').textContent = 'Updated in another tab';
+        }
+      } else {
+        round = latest;
+        render(false);
+      }
+    }
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
+    if (start.disabled) return;
+    if (unknownRound() || round?.entries.some(entry => entry.draft.trim()) || (round && round.index < round.entries.length)) {
+      $('replace-note').textContent = unknownRound()
+        ? 'Your saved round hasn’t loaded. Starting a new one may replace your previous round and its proof drafts.'
+        : replaceNote;
+      replace.returnValue = 'cancel';
+      replace.showModal();
+    } else startRound();
+  });
+  replace.addEventListener('close', () => {
+    if (replace.returnValue === 'replace') startRound();
+  });
+
+  function startRound() {
     const matching = matchingProblems();
     if (!matching.includes(first)) {
       preview();
@@ -89,11 +165,17 @@
     round = {entries, index: 0};
     write(keys.round, round);
     render(true);
-  });
+  }
 
   function render(focus) {
+    // A saved-set link opens setup once. Reloading after Start should resume the round.
+    if (url.searchParams.has('pool')) {
+      url.searchParams.delete('pool');
+      history.replaceState(null, '', url.href);
+    }
     panel.hidden = false;
     form.hidden = true;
+    $('round-return').hidden = true;
     $('studio-guide').hidden = true;
     const entry = round.entries[round.index];
     const meter = $('round-meter');
@@ -101,7 +183,9 @@
     if (entry) {
       const item = byKey.get(entry.key);
       meter.innerHTML = `Problem ${round.index + 1} of ${round.entries.length}
-        <progress value="${round.index + 1}" max="${round.entries.length}" aria-label="Current problem"></progress>`;
+        <progress value="${round.index + 1}" max="${round.entries.length}" aria-label="Current problem"></progress>
+        <button type="button" id="change-set">Change set</button>`;
+      $('change-set').addEventListener('click', () => setup(true));
       panel.innerHTML = `${exercise(item, 'draft')}
         <div class="proof-actions">
           <button id="again" type="button">${icon('bookmark')} Revisit later</button>
@@ -148,18 +232,11 @@
       <button class="btn" type="button" id="restart">Choose another round ${icon('arrowRight')}</button>
     </section>`;
     $('restart').addEventListener('click', () => {
-      round = null;
       first = null;
-      write(keys.round, null);
-      panel.hidden = true;
-      form.hidden = false;
-      $('studio-guide').hidden = false;
-      preview();
-      $('topic').focus();
+      setup(true);
     });
   }
 
-  round = restore(read(keys.round));
-  if (round) render(false);
-  else preview();
+  if (!requestedSet && round && round.index < round.entries.length) render(false);
+  else setup();
 })();

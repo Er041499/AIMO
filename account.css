@@ -1,0 +1,50 @@
+#account,.account-actions,.access-head {display:flex;align-items:center;gap:12px}
+#account {border-block:1px solid var(--line);padding:19px 0;margin:0 0 28px;gap:18px}
+#account-icon {display:grid;place-items:center;color:var(--accent);width:44px;flex:none}
+#account-icon .icon {width:34px;height:34px;stroke-width:1.5}
+.account-info {min-width:0;flex:1}
+#account-name {font:520 1.45rem/1.25 var(--serif);letter-spacing:-.03em;color:var(--accent);overflow-wrap:anywhere}
+#account-info,#access-info {font-size:.92rem;color:var(--muted);margin-top:4px}
+.account-actions {flex-wrap:wrap;justify-content:flex-end;gap:8px}
+#access {width:min(92vw,444px);margin:auto;max-height:94dvh;overscroll-behavior:contain}
+#access[data-mode="create"],#access[data-mode="edit"] {width:min(94vw,516px)}
+#access-form {padding:clamp(18px,4vw,30px);display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+.access-head {justify-content:space-between}
+#access-title {color:var(--accent)}
+#access-form label {display:grid;gap:6px}
+#access input {font-size:1rem}
+#account-handle {color:var(--accent);font-size:.97rem;overflow-wrap:anywhere}
+#account-icon.monogram {height:44px;border-radius:50%;background:var(--accent);color:var(--on-accent);font:520 1.3rem var(--serif)}
+#identity-fields {display:grid;gap:7px 14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+#handle-hint {grid-column:1/-1;color:var(--muted);font-weight:400;font-size:.84rem;line-height:1.35}
+.handle-field,.password-field {position:relative;display:flex;align-items:center;min-width:0}
+.handle-field>span {position:absolute;left:12px;pointer-events:none;color:var(--muted)}
+#access #username {padding-left:31px}
+#pass-label {margin-bottom:-8px}
+#access #password {padding-right:48px}
+#reveal-password {position:absolute;right:2px;min-height:36px;width:40px;top:50%;transform:translateY(-50%);border:0;background:transparent;color:var(--accent);padding:0}
+#reveal-password[aria-pressed=true]::after {content:"";position:absolute;width:23px;height:2px;background:currentColor;transform:rotate(-45deg)}
+#access input[aria-invalid=true] {border-color:var(--danger)}
+#access-form #access-info {margin:0;line-height:1.45}
+#access-form #auth-error {margin:0}
+@media(max-width:510px){
+  #identity-fields {grid-template-columns:minmax(0,1fr);row-gap:11px}
+  #access-form {gap:12px}
+  #account-icon.monogram {height:32px;font-size:1rem}
+}
+#close-access,#reset,#switch-access {border:0;color:var(--accent);background:transparent}
+#close-access {width:40px}
+#reset {min-height:30px;justify-self:end;margin:-9px 0 0;padding:0}
+#switch-access {padding:0;min-height:34px}
+#access button:not(.btn):hover {text-decoration:underline}
+#auth-error {font-size:.9rem;color:var(--danger)}
+.utilities .account-link {font-size:.91rem;font-weight:600;color:inherit;padding:9px 7px;white-space:nowrap}
+.utilities .account-link:hover {text-decoration:underline}
+@media(max-width:1260px) and (min-width:1041px) { .utilities .account-link {display:none} }
+@media(max-width:810px) {
+  #account {display:grid;grid-template-columns:32px minmax(0,1fr);gap:14px}
+  #account-icon {width:32px}
+  .account-actions {grid-column:1/-1;justify-content:flex-start}
+}
+@media(max-width:390px) {.utilities .account-link {font-size:.8rem;padding:6px 3px}}
+@media(max-width:345px) {.utilities .account-link {display:none}}

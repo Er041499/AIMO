@@ -13,9 +13,10 @@
   <script defer src="edition.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="icons.js"></script>
-  <script defer src="app.js"></script>
-  <script defer src="practice.js"></script>
   <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="account.css">
+  <script defer src="firebase-config.js"></script>
+  <script defer src="cloud.js" data-scripts="app.js practice.js"></script>
 </head>
 <body class="inner">
   <a class="skip btn btn-secondary" href="#main">Skip to content</a>
@@ -53,6 +54,10 @@
           <h1>Practice studio</h1>
           <p id="studio-guide">Work through up to three problems. Draft each proof, then compare it with the worked solution.</p>
           <div id="round-meter" hidden></div>
+        </div>
+        <div class="round-return" id="round-return" hidden>
+          <span id="round-note"></span>
+          <button id="resume-round" type="button"></button>
         </div>
         <form class="practice-setup" id="setup">
           <div class="round-options">
@@ -114,6 +119,14 @@
           </aside>
         </form>
         <section id="round" class="practice-panel" aria-label="Practice round" hidden></section>
+        <dialog class="dialog replace-round" id="replace-round" aria-labelledby="replace-title" aria-describedby="replace-note">
+          <h2 id="replace-title">Start a new round?</h2>
+          <p id="replace-note">This will replace your previous round and its proof drafts. Your saved problems and progress will stay.</p>
+          <form method="dialog" class="start-actions">
+            <button value="cancel" autofocus>Keep round</button>
+            <button class="btn" value="replace">Start new round</button>
+          </form>
+        </dialog>
       </main>
       <footer class="colophon">
       <div class="wrap foot-links">

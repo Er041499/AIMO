@@ -14,10 +14,9 @@
   <script defer src="edition.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="icons.js"></script>
-  <script defer src="app.js"></script>
-  <script defer src="lessons.js"></script>
-  <script defer src="composer.js"></script>
-  <script defer src="admin.js"></script>
+  <link rel="stylesheet" href="account.css">
+  <script defer src="firebase-config.js"></script>
+  <script defer src="cloud.js" data-scripts="app.js lessons.js composer.js admin.js"></script>
 </head>
 <body id="studio" class="arithmetic">
   <a class="skip btn" href="#find">Skip to library</a>
@@ -37,12 +36,13 @@
       <div class="index-head">
         <div class="line">
           <h2 id="index-title">Materials</h2>
-          <button class="tool" id="sort" title="Sort alphabetically"><span data-icon="listOrdered"></span><span>Topic order</span></button>
+          <a href="books.html" class="books-link" title="Add and manage books"><span data-icon="libraryBig"></span>Books</a>
         </div>
         <div class="shelves" role="group" aria-label="Collection">
           <button data-shelf="library" id="active" aria-pressed="true">All <span></span></button>
           <button data-shelf="drafts" id="drafts" aria-pressed="false">Drafts <span></span></button>
           <button data-shelf="trash" id="trash" aria-pressed="false">Trash <span></span></button>
+          <button class="tool" id="sort" title="Sort alphabetically"><span data-icon="listOrdered"></span><span>Topic order</span></button>
         </div>
         <label class="search"><span data-icon="search"></span><input id="find" type="search" aria-label="Search materials" placeholder="Search materials…" autocomplete="off"><kbd>/</kbd></label>
         <div class="filter-line">

@@ -101,12 +101,14 @@ function mathInput(field,view){
   field.addEventListener('keydown',e=>{
     const i=field.selectionStart;
     if(i!==field.selectionEnd)return;
-    if(e.key==='='&&field.value[i]===')'&&field.value.slice(0,i).includes('√(')){
+    const before=field.value.slice(0,i);
+    const emptyRoot=before.match(/(?:\\?sqrt|√)\s*\($/i);
+    if(e.key==='='&&field.value[i]===')'&&/(?:\\?sqrt|√)\s*\(/i.test(before)){
       field.setSelectionRange(i+1,i+1);
     }else if(e.key===')'&&field.value[i]===')'){
       e.preventDefault();field.setSelectionRange(i+1,i+1);
-    }else if(e.key==='Backspace'&&field.value.slice(i-2,i+1)==='√()'){
-      e.preventDefault();field.setRangeText('',i-2,i+1,'end');
+    }else if(e.key==='Backspace'&&emptyRoot&&field.value[i]===')'){
+      e.preventDefault();field.setRangeText('',emptyRoot.index,i+1,'end');
       field.dispatchEvent(new Event('input',{bubbles:true}));
     }
   });
@@ -150,9 +152,9 @@ function mathInput(field,view){
         field.setSelectionRange(pos,pos);render();
       }else if(key.dataset.math==='sqrt')insert('√(',')');
       else {
-        const pos=field.selectionEnd;
-        field.setSelectionRange(pos,pos);
-        insert(key.dataset.math==='square'?'^2':'^');
+        const power=key.dataset.math==='square'?'^2':'^';
+        if(field.selectionStart!==field.selectionEnd)insert('(',')'+power);
+        else insert(power);
       }
     };
   }

@@ -144,6 +144,14 @@
   let puzzle;
   let order = [];
   let checked = false;
+  const attempts = new Map();
+  // A cold start can display the first puzzle before saved completions arrive.
+  // Only auto-select the next puzzle if the student hasn't chosen or started one.
+  let autoSelect = !location.hash;
+  function keepSelection() { autoSelect = false; }
+  board.addEventListener('click', keepSelection, true);
+  board.addEventListener('input', keepSelection);
+  picker.addEventListener('click', keepSelection);
 
   function solved() {
     const stored = read(key);
@@ -152,9 +160,11 @@
 
   function updatePicker() {
     const complete = solved();
-    $('puzzle-count').textContent = `${complete.size} of ${puzzles.length} puzzles solved`;
+    const loading = AimoCloud.loading && !complete.size;
+    $('puzzle-count').textContent = loading ? 'Loading progress…' : `${complete.size} of ${puzzles.length} puzzles solved`;
     $('puzzle-meter').max = puzzles.length;
-    $('puzzle-meter').value = complete.size;
+    if (loading) $('puzzle-meter').removeAttribute('value');
+    else $('puzzle-meter').value = complete.size;
     picker.innerHTML = puzzles.map((entry, i) => `
       <a href="#${entry.id}"${entry === puzzle ? ' aria-current="location"' : ''}>
         <span class="puzzle-index">${complete.has(entry.id)
@@ -171,13 +181,22 @@
     location.hash = event.target.value;
   });
 
-  function render({focus = false} = {}) {
+  function render({focus = false, resume = false} = {}) {
+    if (puzzle && !checked) {
+      attempts.set(puzzle.id, {
+        order, choice: board.querySelector('input:checked')?.value,
+        hint: !$('puzzle-hint').hidden
+      });
+    }
     const complete = solved();
-    puzzle = puzzles.find(entry => '#' + entry.id === location.hash) || puzzles.find(entry => !complete.has(entry.id)) || puzzles[0];
+    const selected = resume ? null : puzzles.find(entry => '#' + entry.id === location.hash);
+    puzzle = selected || puzzles.find(entry => !complete.has(entry.id)) || puzzles[0];
+    if (complete.size) autoSelect = false;
     if (location.hash !== '#' + puzzle.id) history.replaceState(null, '', '#' + puzzle.id);
     const lesson = Catalog.related(puzzle.lesson);
     const build = puzzle.mode === 'order';
-    order = [];
+    const attempt = attempts.get(puzzle.id);
+    order = attempt?.order || [];
     checked = false;
     updatePicker();
 
@@ -210,6 +229,10 @@
       <p id="puzzle-feedback" role="status"></p>
       <div id="puzzle-solution" hidden></div>`;
     if (build) renderOrder();
+    else if (attempt?.choice !== undefined) {
+      board.querySelector(`input[value="${attempt.choice}"]`).checked = true;
+    }
+    if (attempt?.hint) showHint(true);
     if (focus && document.activeElement !== $('puzzle-select')) {
       $('puzzle-title').focus({preventScroll: true});
       if (board.getBoundingClientRect().top < 66) board.scrollIntoView({block: 'start'});
@@ -316,6 +339,7 @@
     }
 
     checked = true;
+    attempts.delete(puzzle.id);
     const complete = solved();
     complete.add(puzzle.id);
     write(key, [...complete]);
@@ -347,7 +371,14 @@
     animateFeedback(solution, 'enter');
   }
 
-  addEventListener('hashchange', () => render({focus: true}));
-  addEventListener('storage', event => { if (!event.key || event.key === key) updatePicker(); });
+  addEventListener('hashchange', () => {
+    keepSelection();
+    if (location.hash !== '#main' && location.hash !== '#' + puzzle.id) render({focus: true});
+  });
+  addEventListener('storage', event => {
+    if (event.key && event.key !== key) return;
+    if (autoSelect && solved().has(puzzle.id)) render({resume:true});
+    else updatePicker();
+  });
   render();
 })();

@@ -26,6 +26,7 @@
 .math-radical {padding-left:.65em;margin-inline:.08em}
 .math-radical::before {content:"";position:absolute;inset:0 auto 0 0;width:.68em;background:currentColor;clip-path:polygon(0 52%,25% 44%,49% 82%,88% 0,100% 0,100% 5%,94% 5%,53% 100%,46% 100%,20% 52%,3% 57%)}
 .math-radicand {padding:.03em .12em 0 .07em;border-top:.055em solid currentColor}
+#typeset .math-radicand:has(>sup) {padding-top:.3em}
 .math-stop {width:0;display:inline-block;position:relative}
 .math-cursor::after {content:"";position:absolute;width:1.5px;height:1em;top:-.8em;background:var(--accent)}
 .math-slot {background:var(--soft);outline:1px dashed var(--muted);min-width:.52em}
@@ -174,6 +175,7 @@
   font-size:1rem;font-weight:600;text-align:center;font-variant-numeric:tabular-nums;
 }
 .power-field input:invalid {border-color:var(--danger)}
+.lab-controls #power-error {font-size:.9rem;color:var(--danger)}
 .power-chart.long {max-height:min(65vh, 85cqw, 510px);overflow-y:auto;scrollbar-width:thin}
 .power-chart.long .lab-figure {height:auto;max-height:none}
 .power-chart:focus-visible {outline-offset:-3px}

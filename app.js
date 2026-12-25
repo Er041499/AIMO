@@ -16,13 +16,26 @@ const Notebook = (() => {
     ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'})[c]);
   const record = value => value && typeof value === 'object' && !Array.isArray(value) ? value : {};
   const memory = new Map();
+  // Never put guest data on screen while Firebase is restoring a student.
+  const waiting = new Set(), earlyEdits = new Map();
 
   function read(key) {
+    if (AimoCloud.loading) {
+      waiting.add(key);
+      return earlyEdits.get(key) ?? null;
+    }
+    if (AimoCloud.user) return AimoCloud.read(key);
     if (memory.has(key)) return memory.get(key);
     try { return JSON.parse(localStorage.getItem(key)); } catch { return null; }
   }
 
   function write(key, value) {
+    if (AimoCloud.loading) {
+      waiting.add(key);
+      earlyEdits.set(key,structuredClone(value));
+      return true;
+    }
+    if (AimoCloud.user) return AimoCloud.write(key,value);
     try {
       localStorage.setItem(key, JSON.stringify(value));
       memory.delete(key);
@@ -49,7 +62,33 @@ const Notebook = (() => {
     write(keys.progress, progress);
   }
 
+  // The home page and the practice desk must agree on what can be resumed.
+  // A Library studio edit can remove a problem in the middle of a saved round.
+  const roundResults = ['Solved', 'Saved for review'];
+  const problemKeys = new Set(problems.map(itemKey));
+  function practiceRound() {
+    const value = read(keys.round);
+    if (!Array.isArray(value?.entries) || value.entries.length > 3 ||
+        !Number.isInteger(value.index) || value.index < 0 || value.index > value.entries.length) return null;
+    const entries = [];
+    let index = 0;
+    for (const [i, entry] of value.entries.entries()) {
+      if (!problemKeys.has(entry?.key) || entries.some(other => other.key === entry.key)) continue;
+      const reviewed = i < value.index;
+      if (reviewed && !roundResults.includes(entry.result)) return null;
+      if (reviewed) index++;
+      entries.push({key: entry.key, draft: typeof entry.draft === 'string' ? entry.draft : '',
+        result: reviewed ? entry.result : ''});
+    }
+    return entries.length ? {entries, index} : null;
+  }
+
   const materialLink = item => TOPICS.find(topic => topic.name === item.t).file + (item.fallback ? '' : '#material-' + item.id);
+  // Match plain keyboard spellings such as Bezout's, AM-GM and x^2 in both searches.
+  function searchable(text) {
+    return text.normalize('NFKD').replace(/[\u0300-\u036f'’~^_]/g, '')
+      .replace(/[‐‑‒–—−]/g, '-').toLowerCase();
+  }
   const category = {Theory:'bookOpen',Technique:'lightbulb',Problem:'pencilLine'};
   // Match the studio's inline markup across chapter pages, practice, and daily problems.
   // Only the fixed tags here are markup. Every user-supplied part passes through escape.
@@ -81,7 +120,7 @@ const Notebook = (() => {
     if (!motion.matches || typeof element.animate !== 'function') return;
     feedbackAnimations.get(element)?.cancel();
     const keyframes = type === 'enter'
-      ? [{transform: 'translateY(7px)'}, {transform: 'translateY(0)'}]
+      ? [{opacity: .74, transform: 'translateY(5px)'}, {opacity: 1, transform: 'translateY(0)'}]
       : [{transform: 'scale(.97)'}, {transform: 'scale(1.04)', offset: .48}, {transform: 'scale(1)'}];
     feedbackAnimations.set(element, element.animate(keyframes, {
       duration: 190,
@@ -307,6 +346,7 @@ const Notebook = (() => {
     'Counting methods and graph theory', 'Angles, circles and classical theorems', 'Induction, contradiction and descent'];
 
   function dashboard() {
+    if (!document.querySelector('#dashboard,#topic-grid,#awards,#bookmarks,#daily-preview')) return;
     const completed = D.filter(item => status(item).done).length;
     const solved = problems.filter(item => status(item).done).length;
     const {total, streak} = dailyStats();
@@ -336,7 +376,7 @@ const Notebook = (() => {
         ['Well rounded','Solve a problem in every topic.',TOPICS.every(t => problems.some(item => item.t === t.name && status(item).done))],
         ['Daily debut','Complete a daily challenge.',total >= 1],
         ['Daily rhythm','Complete five daily challenges.',total >= 5],
-        ['All materials complete','Complete all learning materials.',completed === D.length]
+        ['All materials complete','Complete all learning materials.',D.length > 0 && completed === D.length]
       ].map(([title,text,earned]) => `<div class="award ${earned ? 'earned':''}">${icon(earned?'medal':'lock')}<div>
         <h3>${title}<span class="visually-hidden">${earned ? 'Earned':'In progress'}</span></h3><small>${text}</small></div></div>`).join('');
     }
@@ -349,6 +389,9 @@ const Notebook = (() => {
     }
     const preview = $('daily-preview');
     if (!preview) return;
+    const angleLink = document.querySelector('.angle-sketch');
+    if (angleLink) angleLink.href = materialLink(Catalog.related('Angles and circles'));
+    practicePreview();
     const {day,date,item} = dayInfo();
     if(!item){
       $('hero-challenge').hidden=true;
@@ -372,8 +415,15 @@ const Notebook = (() => {
       event.currentTarget.setAttribute('aria-pressed',saved);
       animateFeedback(event.currentTarget);
     };
-    const round = read(keys.round);
-    if (Array.isArray(round?.entries) && round.entries.length && Number.isInteger(round.index) && round.index >= 0 && round.index < round.entries.length) {
+  }
+
+  function practicePreview() {
+    if (!$('practice-note')) return;
+    const round = practiceRound();
+    $('practice-link').hidden = !problems.length;
+    if (!problems.length) {
+      $('practice-note').textContent = 'Add a problem in Library studio to start practicing.';
+    } else if (round && round.index < round.entries.length) {
       $('practice-note').textContent = `Pick up at problem ${round.index+1} of ${round.entries.length} in your current round.`;
       $('practice-link').innerHTML = icon('pencilLine') + 'Resume practice';
     } else {
@@ -413,17 +463,61 @@ const Notebook = (() => {
     </div>`;
   }
 
-  function bindDraft(id, draft, onChange) {
+  // A blank editor during sign-in is not proof that the saved draft is empty.
+  // Only lock the editor, not the problem, hints or the rest of the page.
+  function restoreDraft(field,buttons,label,key) {
+    const waiting=()=>AimoCloud.loading || (AimoCloud.user && !AimoCloud.hasSnapshot(key));
+    if(!waiting())return;
+    const original=field.placeholder;
+    const override=document.createElement('button');
+    override.type='button';
+    override.textContent='Write anyway';
+    override.hidden=true;
+    field.closest('.proof').append(override);
+    const finish=$('daily-finish');
+    field.readOnly=true;
+    field.placeholder='Checking for a saved draft…';
+    buttons.forEach(button=>button.disabled=true);
+    if(finish)finish.disabled=true;
+    label.textContent='Loading draft…';
+    const timeout=setTimeout(()=>check(true),4500);
+    function unlock(){
+      clearTimeout(timeout);
+      document.removeEventListener('aimo:sync',check);
+      window.removeEventListener('offline',check);
+      override.remove();
+      field.readOnly=false;
+      field.placeholder=original;
+      buttons.forEach(button=>button.disabled=false);
+      if(finish && !$('daily-done')?.textContent)finish.disabled=false;
+      label.textContent=field.value?'Draft restored':'Autosaves here';
+    }
+    function check(slow){
+      if(!field.isConnected || !waiting())return unlock();
+      if(slow===true || !navigator.onLine || AimoCloud.status.includes('unavailable'))override.hidden=false;
+    }
+    override.onclick=()=>{
+      if(!confirm('Your draft hasn’t loaded. Writing now may overwrite a saved proof. Continue?'))return;
+      unlock();
+      field.focus();
+    };
+    document.addEventListener('aimo:sync',check);
+    window.addEventListener('offline',check);
+    AimoCloud.ready.then(()=>check());
+  }
+
+  function bindDraft(id, draft, onChange, key) {
     const field = $(id);
     const status = $('draft-status');
     field.value = typeof draft === 'string' ? draft : '';
     status.textContent = field.value ? 'Draft restored' : 'Autosaves here';
     field.addEventListener('input', () => {
-      const message = onChange(field.value) ? 'Saved in this browser' : 'Not saved';
+      const message = onChange(field.value) ? (AimoCloud.user?AimoCloud.status:AimoCloud.loading?'Saving…':'Saved in this browser') : 'Not saved';
       if (status.textContent !== message) status.textContent = message;
     });
     const toolbar = field.closest('.proof').querySelector('.symbols');
     const buttons = [...toolbar.querySelectorAll('button')];
+    if(key)restoreDraft(field,buttons,status,key);
     // One Tab stop for the toolbar. Arrow keys move within the symbol set.
     toolbar.addEventListener('keydown', event => {
       const current = buttons.indexOf(event.target);
@@ -455,6 +549,7 @@ const Notebook = (() => {
     const panel = $('challenge');
     if (!panel) return () => {};
     let activeDay;
+    let activeProblem;
     function render() {
       const {date, day, item} = dayInfo();
       if(!item){
@@ -463,11 +558,18 @@ const Notebook = (() => {
       }
       const daily = record(read(keys.daily));
       const entry = dailyEntry(daily,day,item);
-      if (activeDay === day && panel.firstChild) {
+      if (activeDay === day && activeProblem === item.id && panel.firstChild) {
+        const proof = $('daily-proof');
+        const draft = typeof entry.draft === 'string' ? entry.draft : '';
+        if (proof.value !== draft) {
+          proof.value = draft;
+          $('draft-status').textContent = 'Updated in another tab';
+        }
         refreshCompletion(entry);
         return;
       }
       activeDay = day;
+      activeProblem = item.id;
       $('challenge-date').innerHTML = icon('calendarDays') + escape(new Intl.DateTimeFormat(undefined, {dateStyle: 'full'}).format(date));
       panel.innerHTML = `<article class="practice-panel">
         ${exercise(item, 'daily-proof')}
@@ -480,7 +582,7 @@ const Notebook = (() => {
       bindDraft('daily-proof', entry.draft, draft => {
         const latest = record(read(keys.daily));
         return write(keys.daily, {...latest, [day]: {...dailyEntry(latest,day,item), materialId:item.id, draft}});
-      });
+      },keys.daily);
       $('daily-finish').addEventListener('click', () => {
         if (dayInfo().day !== day) {
           render();
@@ -502,7 +604,7 @@ const Notebook = (() => {
 
     function refreshCompletion(entry) {
       const button = $('daily-finish');
-      button.disabled = !!entry.completed;
+      button.disabled = !!entry.completed || $('daily-proof').readOnly;
       button.innerHTML = icon('check') + (entry.completed ? 'Challenge complete' : 'Complete challenge');
       const message = entry.completed ? 'Counted toward your daily streak.' : '';
       if ($('daily-done').textContent !== message) $('daily-done').textContent = message;
@@ -535,14 +637,17 @@ const Notebook = (() => {
     if (!$('site-nav')) return; // The studio has its own library navigation.
     const mobile = matchMedia('(max-width: 1040px)');
     const topics = document.querySelector('.topic-nav');
+    const menu = $('menu');
+    const nav = $('site-nav');
     function hideTopics(e) {
-      if (!topics.contains(e.target)) topics.open = false;
+      // The mobile topic list is in the normal flow. Closing it on pointerdown
+      // would move the link under the pointer before its click arrives.
+      const region = mobile.matches ? nav : topics;
+      if (!region.contains(e.target)) topics.open = false;
     }
     document.addEventListener('pointerdown',hideTopics);
     document.addEventListener('focusin',hideTopics);
     topics.addEventListener('click',e=>{ if(e.target.closest('a')) topics.open=false; });
-    const menu = $('menu');
-    const nav = $('site-nav');
     function setMenu(open) {
       if(!open) topics.open=false;
       menu.setAttribute('aria-expanded', open);
@@ -570,20 +675,72 @@ const Notebook = (() => {
     dialog.className = 'dialog';
     dialog.setAttribute('aria-label','Search AIMO');
     dialog.innerHTML = `<div class="search-header">${icon('search')}
-      <input type="search" id="query" placeholder="Search topics and materials" aria-label="Search AIMO" autofocus>
+      <input type="search" id="query" placeholder="Search topics, materials and labs" aria-label="Search AIMO" autofocus>
       <button id="close-search" aria-label="Close search">${icon('x')}</button>
     </div><p id="result-count" role="status"></p><div id="results"></div>`;
     document.body.append(dialog);
     const items = [
       ...TOPICS.map(t => [t.name, 'Topic', t.file, t.blurb]),
-      ...D.map(i => [i.n, [i.t,i.k,i.l,i.st].filter(Boolean).join(' · '),materialLink(i),i.q])
-    ];
+      ...D.map(i => [i.n, [i.t,i.k,i.l,i.st].filter(Boolean).join(' · '), materialLink(i), i.q]),
+      ['Polynomial root finder', 'Math labs', 'labs.html#roots', 'polynomial roots equations square root graph'],
+      ['Grid paths', 'Math labs', 'labs.html#paths', 'shortest paths'],
+      ['Square residues', 'Math labs', 'labs.html#residues', 'power residues modular arithmetic exponent modulus'],
+      ['Triangular sums', 'Math labs', 'labs.html#induction', 'induction'],
+      ['Handshakes', 'Math labs', 'labs.html#handshakes', 'graph theory'],
+      ['GeoGebra board', 'Math labs', 'labs.html#geometry', 'geometry constructions'],
+      ['Practice studio', 'Practice', 'practice.html'],
+      ['Proof puzzles', 'Practice', 'puzzles.html'],
+      ['Daily challenge', 'Practice', 'challenge.html'],
+      ['My progress', 'Study', 'progress.html', 'saved bookmarks review'],
+      ['Study guide', 'Study', 'index.html#guide'],
+      ['Books', 'Library studio', 'books.html', 'bookshelf PDF reading list add a book'],
+      ['Library studio', 'Library', 'admin.html', 'edit materials']
+    ].map(([title,info,link,content]) => ({
+      title, info, link, name: searchable(title),
+      text: searchable([title,info,content].join(' '))
+    }));
+    let books = [];
+    function setBooks(shelf) {
+      const next = shelf.map(({id,title,author,topic}) => ({
+        title, info: ['Book', author, topic].filter(Boolean).join(' · '),
+        link: 'reader.html?book=' + encodeURIComponent(id), name: searchable(title),
+        text: searchable(['book',title,author,topic].join(' ')), book: true
+      }));
+      if (JSON.stringify(books) === JSON.stringify(next)) return;
+      books = next;
+      if (dialog.open) search();
+    }
+    const homeShelf = $('home-shelf');
+    let shelfRequest = 0;
+    async function refreshBooks() {
+      if (homeShelf || !dialog.open) return;
+      const request = ++shelfRequest;
+      try {
+        const store = await AimoCloud.loadBookStore();
+        // Listing reads metadata and Blob handles only. Never fetch or open PDFs here.
+        const shelf = await store.list();
+        if (request === shelfRequest) setBooks(shelf.books.map(entry=>entry.meta));
+      } catch {
+        // A missing shelf must not prevent searching the lessons and labs.
+      }
+    }
+    if (homeShelf) document.addEventListener('aimo-books', event => setBooks(event.detail));
+    else {
+      window.addEventListener('storage', event => {
+        if (!event.key || (typeof BookStore !== 'undefined' && event.key === BookStore.key)) refreshBooks();
+      });
+      window.addEventListener('focus', refreshBooks);
+    }
     function search() {
-      const words = $('query').value.toLowerCase().trim().split(/\s+/);
-      const results = items.filter(item => words.every(word => item.join(' ').toLowerCase().includes(word)));
+      const query = searchable($('query').value.trim());
+      const words = query.split(/\s+/);
+      const results = items.concat(books).filter(item => words.every(word => item.text.includes(word)));
+      const rank = item => item.name === query ? 0 : item.name.startsWith(query) ? 1 :
+        words.every(word => item.name.includes(word)) ? 2 : 3;
+      if (query) results.sort((a, b) => rank(a) - rank(b));
       $('result-count').textContent = results.length ? results.length + (results.length === 1 ? ' result' : ' results') : 'No matches. Try a shorter keyword.';
-      $('results').innerHTML = results.map(([title,info,link]) =>
-        `<a href="${link}">${inline(title)}<small>${escape(info)}</small></a>`).join('');
+      $('results').innerHTML = results.map(({title,info,link,book}) =>
+        `<a href="${escape(link)}">${book ? escape(title) : inline(title)}<small>${escape(info)}</small></a>`).join('');
       $('results').scrollTop = 0;
     }
     function openSearch() {
@@ -592,6 +749,7 @@ const Notebook = (() => {
       $('query').value = '';
       search();
       dialog.showModal();
+      refreshBooks();
     }
     $('query').addEventListener('input', search);
     $('search-open').addEventListener('click', openSearch);
@@ -608,13 +766,15 @@ const Notebook = (() => {
       (next < 0 ? $('query') : links[next])?.focus();
     });
     document.addEventListener('keydown', event => {
-      if (dialog.open) return;
+      if (event.defaultPrevented || document.querySelector('dialog[open]')) return;
       if(event.key==='Escape' && topics.open){
+        event.preventDefault();
         topics.open=false;
         topics.querySelector('summary').focus();
         return;
       }
       if (event.key === 'Escape' && mobile.matches && !nav.hidden) {
+        event.preventDefault();
         setMenu(false);
         menu.focus();
       }
@@ -627,6 +787,10 @@ const Notebook = (() => {
   }
 
   setupNavigation();
+  document.addEventListener('aimo:sync',()=>{
+    const label=$('draft-status');
+    if(label)label.textContent=AimoCloud.status;
+  });
   function expandGuide() {
     if (['#plan','#contests'].includes(location.hash)) {
       const section = $(location.hash.slice(1));
@@ -644,8 +808,15 @@ const Notebook = (() => {
       progress = record(read(keys.progress));
       refreshLibrary();
     }
-    if (!event.key || event.key === keys.progress || event.key === keys.daily || event.key === keys.round) dashboard();
+    if (!event.key || event.key === keys.progress || event.key === keys.daily) dashboard();
+    if (event.key === keys.round) practicePreview();
     if (!event.key || event.key === keys.daily) refreshDaily();
+  });
+  if (AimoCloud.loading) AimoCloud.ready.then(()=>{
+    for (const [key,value] of earlyEdits) write(key,AimoCloud.combine(key,read(key),value));
+    for (const key of waiting) window.dispatchEvent(new StorageEvent('storage',{key}));
+    earlyEdits.clear();
+    waiting.clear();
   });
   if ($('challenge') || $('daily-preview') || $('dashboard')) {
     let day = dayInfo().day;
@@ -660,5 +831,5 @@ const Notebook = (() => {
     setInterval(checkDate, 30000);
   }
 
-  return {icon, subjectArt, inline, typeset, exercise, bindDraft, $, read, write, keys, itemKey, status, update, escape, meta, help, materialLink, problems, animateFeedback};
+  return {icon, subjectArt, inline, typeset, exercise, bindDraft, $, read, write, keys, itemKey, status, update, escape, meta, help, materialLink, problems, practiceRound, roundResults, searchable, animateFeedback};
 })();

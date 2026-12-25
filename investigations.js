@@ -19,6 +19,14 @@ const Investigations = (() => {
     sessions.set(lab.id,session);
     const done = new Set((Array.isArray(read(key)) ? read(key) : []).filter(i=>Number.isInteger(i) && i>=0 && i<tasks.length));
 
+    let markSteps;
+    window.addEventListener('storage',event=>{
+      if(event.key!==key)return;
+      const saved=read(key);
+      done.clear();
+      if(Array.isArray(saved))for(const i of saved)if(Number.isInteger(i)&&i>=0&&i<tasks.length)done.add(i);
+      markSteps?.();
+    });
     function show(page, focus=false) {
       session.page=page;
       const task=tasks[page];
@@ -71,6 +79,7 @@ const Investigations = (() => {
           btn.setAttribute('aria-label',`${i+1}. ${tasks[i].title}${done.has(i)?', completed':''}`);
         });
       }
+      markSteps=mark;
       mark();
       stages.forEach((btn,i)=>btn.onclick=()=>{if(i!==page)show(i,true)});
       function clearFeedback() {
@@ -100,7 +109,7 @@ const Investigations = (() => {
         clearFeedback();
         paint();
       }
-      const board={figure,tools,values,change,paint};
+      const board={figure,tools,values,change,paint,history:state.history ||= []};
       tools.innerHTML=`<p class="instruction">${task.instruction}</p>`;
       if(controls.length){
         tools.insertAdjacentHTML('beforeend',`<div class="lab-controls sliders">${controls.map((c,i)=>`<div>
@@ -279,16 +288,15 @@ const Investigations = (() => {
     const vertices=seq(6,i=>{
       const name=people[i], pick=selected===i;
       const friends=edges.filter(p=>p.includes(name)).join(', ').replaceAll(name,'');
-      return `<g class="person ${pick?'chosen':''}" role="button" tabindex="0" data-person="${i}" aria-pressed="${pick}" aria-label="${name}, ${degree[i]} handshakes. Partners: ${friends||'none'}">
+      return `<g class="person ${pick?'chosen':''}" role="button" tabindex="0" data-person="${i}" aria-pressed="${pick}" aria-label="${name} ${degree[i]} handshake${degree[i]===1?'':'s'}. Partners: ${friends||'none'}">
         ${dot(positions[i],35,'halo')}${dot(positions[i],26,'person-dot')}
-        ${label(positions[i],degree[i],'degree') + label(outside[i],name,'letter')}</g>`;
+        ${label(outside[i],name+' ','letter') + label(positions[i],degree[i],'degree')}</g>`;
     });
     return {svg:highlight+links+vertices,readings:metric('Handshakes',edges.length)+
       (task.twoColors?metric('Blue triples',blue.length)+metric('Amber triples',amber.length):
       metric('Triangles',blue.length)+metric('Degree sum',edges.length*2))};
   }
-  function bindGraph({figure,tools,values,change,paint},task) {
-    const history=[];
+  function bindGraph({figure,tools,values,change,paint,history},task) {
     tools.insertAdjacentHTML('beforeend',`<div class="graph-tools"><button type="button" class="undo">Undo</button>
       <button type="button" class="clear-edges">Clear edges</button>
       <button type="button" class="trace">Trace triangles</button></div><p class="graph-status" role="status"></p>`);

@@ -33,6 +33,11 @@ const Polynomial = (() => {
   }
   function multiply(p,q){
     if(p.rad||q.rad){
+      // Combine pure constant radicals before approximating, e.g. √2 · √8 = 4.
+      if(p.rad&&q.rad&&!p.a.length&&!q.a.length&&p.rad.r.a.length===1&&q.rad.r.a.length===1){
+        const r=multiply(p.rad.r,q.rad.r);
+        return multiply(multiply(p.rad.b,q.rad.b),radical(r,true));
+      }
       const [a,b,c,d,r]=parts(p,q);
       return attach(add(multiply(a,c),multiply(multiply(b,d),r)),add(multiply(a,d),multiply(b,c)),r);
     }
@@ -42,16 +47,27 @@ const Polynomial = (() => {
     p.a.forEach((v,i)=>q.a.forEach((w,j)=>a[i+j]+=v*w));
     return fraction(a,p.d*q.d);
   }
-  // Represent expressions involving a variable radical as a + b sqrt(r).
+  // Write each operand as a + b sqrt(r). If r contains x, its coefficients
+  // can still involve a constant radical. Keep those exact through squaring.
   function parts(p,q){
-    if(p.rad&&q.rad&&add(p.rad.r,q.rad.r,-1n).a.length)
+    const r=q.rad?.r.a.length>1?q.rad.r:(p.rad||q.rad).r;
+    function split(v){
+      if(!v.rad||r.a.length>1&&v.rad.r.a.length===1)return [v,fraction([])];
+      const {base,b,r:s}=v.rad;
+      if(s===r||!add(s,r,-1n).a.length)return [base,b];
+      if(r.a.length===1&&s.a.length===1){
+        // Two equivalent radicals can differ by a rational factor.
+        const scale=radical(fraction([s.a[0]*r.d],s.d*r.a[0]),true);
+        if(!scale.rad)return [base,multiply(b,scale)];
+      }
       fail('Use one distinct expression under the square root when it contains x.');
-    return [{a:p.a,d:p.d},p.rad?.b||fraction([]),{a:q.a,d:q.d},q.rad?.b||fraction([]),(p.rad||q.rad).r];
+    }
+    return [...split(p),...split(q),r];
   }
   function attach(a,b,r){
-    return b.a.length?{...a,rad:{b,r}}:a;
+    return b.a.length||b.rad?{...a,rad:{base:a,b,r}}:a;
   }
-  function radical(r){
+  function radical(r,symbolic){
     if(r.rad)fail('Nested roots containing x are not supported.');
     if(r.a.length>1)return attach(fraction([]),fraction([1n]),r);
     const n=r.a[0]||0n;
@@ -70,9 +86,10 @@ const Polynomial = (() => {
     const product=n*r.d;
     const candidate=(v*r.d+scale/2n)/scale;
     if(candidate*candidate===product)return fraction([candidate],r.d);
+    if(symbolic)return attach(fraction([]),fraction([1n]),r);
     return fraction([v],scale);
   }
-  function parse(source){
+  function parse(source,symbolic=false){
     if(source.length>240)fail('Use up to 240 characters.');
     const digits='⁰¹²³⁴⁵⁶⁷⁸⁹';
     const s=source.trim().replace(/^(?:[pf]\s*\(\s*x\s*\)|y)\s*=\s*/i,'').toLowerCase()
@@ -80,6 +97,9 @@ const Polynomial = (() => {
       .replace(/[−–—]/g,'-').replace(/[×·⋅]/g,'*').replace(/÷/g,'/').replace(/\*\*/g,'^')
       .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹]+/g,t=>'^'+[...t].map(c=>digits.indexOf(c)).join(''));
     const tokens=s.match(/\d+(?:\.\d*)?|\.\d+|[^\s]/g)||[];
+    // Constraints belong to the original expression. Even powers, zero
+    // coefficients and cancellation can remove the radical from its expansion.
+    const domains=[];
     if(!tokens.length)fail('Enter a polynomial in x.');
     let pos=0;
     const take=t=>tokens[pos]===t && (++pos>0);
@@ -88,7 +108,8 @@ const Polynomial = (() => {
       if(take('√')){
         if(!take('('))fail('Use sqrt(x + 1) or √(x + 1).');
         radicand=sum();
-        p=radical(radicand);
+        p=radical(radicand,symbolic);
+        if(radicand.a.length>1)domains.push(radicand);
         if(!take(')'))fail('Close the square root with a parenthesis.');
       }else if(take('(')){
         p=sum();
@@ -142,7 +163,36 @@ const Polynomial = (() => {
     let p=sum();
     if(take('='))p=add(p,sum(),-1n);
     if(pos!==tokens.length)fail('Check the expression. Use x, numbers, parentheses and + − × / ^.');
-    return p;
+    return {...p,domains};
+  }
+
+  function squareDifference({base,b,r}){
+    return add(multiply(base,base),multiply(multiply(b,b),r),-1n);
+  }
+  // For one irrational constant, reuse a + b√r arithmetic before rounding.
+  // This keeps √2 · √2 exact and avoids splitting a true double root into a
+  // near-real conjugate pair. Other expressions use the numeric parser.
+  function coefficients(source){
+    if(/√|sqrt/i.test(source)){
+      try{
+        const p=parse(source,true);
+        if(!p.rad)return p;
+        const {a,d,rad:{base,b,r}}=p;
+        if(r.a.length>1){
+          if(!base.rad&&!b.rad)return p;
+          const squared=squareDifference(p.rad);
+          // Use the original numerical expression for plotting and sign tests.
+          return {...parse(source),squared:squared.rad?undefined:squared.a};
+        }
+        if(Math.max(a.length,b.a.length)===3){
+          const term=i=>attach(fraction([a[i]||0n],d),fraction([b.a[i]||0n],b.d),r);
+          const [C,B,A]=[0,1,2].map(term);
+          const delta=add(multiply(B,B),multiply(fraction([4n]),multiply(A,C)),-1n);
+          if(!delta.rad&&!delta.a.length)return {...parse(source),double:true};
+        }
+      } catch { /* The exact representation can hold only one radical. */ }
+    }
+    return parse(source);
   }
 
   // The polynomial GCD with the derivative separates repeated factors exactly.
@@ -241,44 +291,47 @@ const Polynomial = (() => {
     }
     fail('These roots are too close or too large to resolve reliably. Try smaller coefficients.');
   }
+  // Treat evaluation error relative to the size of all terms as zero at
+  // numerical roots, including endpoints of a square root's real domain.
+  function sign(p,x){
+    let v=0,bound=0;
+    for(let j=p.a.length-1;j>=0;j--){
+      v=v*x+Number(p.a[j]);
+      bound=bound*Math.abs(x)+Math.abs(Number(p.a[j]));
+    }
+    return Math.abs(v)<=1e-12*bound?0:Math.sign(v);
+  }
+  function at(p,x){
+    return p.a.reduceRight((y,c)=>y*x+Number(c)/Number(p.d),0);
+  }
   function solve(source){
-    const {a,d,rad}=parse(source);
+    const {a,d,rad,domains,double,squared}=coefficients(source);
     const coeff=a.map(v=>Number(v)/Number(d));
+    const allowed=x=>domains.every(p=>sign(p,x)>=0);
     let equation=a, evaluate;
     if(rad){
-      const {b,r}=rad, left={a,d};
-      equation=add(multiply(left,left),multiply(multiply(b,b),r),-1n).a;
+      equation=squared||squareDifference(rad).a;
       if(!equation.length)fail('Squaring gives an identity. Check the domain and signs separately.');
-      function at(p,x){
-        return p.a.reduceRight((y,c)=>y*x+Number(c)/Number(p.d),0);
-      }
+    }
+    if(domains.length){
       evaluate=x=>{
-        const inside=at(r,x);
-        return at(left,x)+at(b,x)*Math.sqrt(inside);
+        if(!allowed(x))return NaN;
+        const left=at({a,d},x);
+        return rad ? left + at(rad.b,x)*Math.sqrt(Math.max(0,at(rad.r,x))) : left;
       };
     }
     const roots=[];
-    if(equation.length>1)for(const {f,m} of factors(primitive(equation))){
+    if(double&&coeff.length===3)roots.push({x:-coeff[1]/(2*coeff[2]),y:0,m:2});
+    else if(equation.length>1)for(const {f,m} of factors(primitive(equation))){
       for(const [x,y] of approximate(f)){
-        if(rad){
-          if(y)continue;
-          // Reject solutions introduced by squaring. Evaluate signs relative to
-          // the magnitude of each polynomial to allow for roundoff at zeros.
-          const sign=p=>{
-            let v=0,bound=0;
-            for(let j=p.a.length-1;j>=0;j--){
-              v=v*x+Number(p.a[j]);
-              bound=bound*Math.abs(x)+Math.abs(Number(p.a[j]));
-            }
-            return Math.abs(v)<=1e-12*bound?0:Math.sign(v);
-          };
-          if(sign(rad.r)<0||sign({a})*sign(rad.b)>0)continue;
-        }
+        if(domains.length&&(y||!allowed(x)))continue;
+        // Reject extra candidates introduced by squaring.
+        if(rad&&sign({a},x)*sign(rad.b,x)>0)continue;
         roots.push({x,y,m:rad?1:m});
       }
     }
     roots.sort((a,b)=>a.x-b.x||a.y-b.y);
-    return {coeff,roots,evaluate};
+    return {coeff,roots,evaluate,identity:!equation.length};
   }
   return {solve};
 })();

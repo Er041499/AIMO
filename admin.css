@@ -43,7 +43,15 @@
 #index{border-right:1px solid var(--rule)}
 .index-head{padding:20px var(--inset) 14px;flex:none;border-bottom:1px solid var(--rule)}
 .index-head .line h2{font-size:1.95rem;letter-spacing:-.042em}
-#studio #sort{font-size:.8rem;margin-right:-6px;padding-inline:6px;color:var(--muted);font-weight:550}
+.books-link{display:flex;align-items:center;gap:7px;color:var(--accent);font-weight:600;font-size:.95rem;min-height:40px;padding:5px 12px;border:1px solid var(--field);border-radius:var(--control)}
+.books-link:hover{background:var(--chip);border-color:var(--accent)}
+#studio #sort{font-size:.8rem;margin:-2px 0 0 auto;padding-inline:6px;color:var(--muted);font-weight:550}
+#index{container-type:inline-size}
+@container (width < 430px){
+  #studio .index-head .shelves{gap:clamp(10px,5cqi,21px)}
+  #studio #sort{min-width:34px}
+  #sort span{display:none}
+}
 #studio #sort .icon{width:17px}
 .index-head .shelves{gap:clamp(17px,1.6vw,26px);margin:9px 0 16px;border-bottom:1px solid var(--rule)}
 #studio .shelves button{background:none;color:var(--muted);font-size:.92rem;padding:8px 1px 10px;min-height:42px;gap:6px;border:none;border-radius:0}

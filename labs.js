@@ -109,9 +109,10 @@
           <div class="lab-controls">
             ${lab.controls.map(({label, min, max, value}, i) => `
               ${powers ? `<div class="power-field"><label for="range-${i}">${label}</label>
-                <input type="number" id="value-${i}" aria-label="${label} value" min="${min}" max="${max}" value="${value}" step="1" inputmode="numeric"></div>`
+                <input type="number" id="value-${i}" aria-label="${label} value" aria-describedby="power-error" required min="${min}" max="${max}" value="${value}" step="1" inputmode="numeric"></div>`
               : `<label for="range-${i}">${label} <span id="value-${i}" aria-hidden="true"></span></label>`}
               <input type="range" id="range-${i}" min="${min}" max="${max}" value="${value}">`).join('')}
+            ${powers?'<p id="power-error" role="status" hidden></p>':''}
             <button id="reset-lab" type="button">
               <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>
               Reset values
@@ -134,17 +135,29 @@
       </div>`;
     const diagram = panel.querySelector('.lab-figure');
     const inputs = [...panel.querySelectorAll('input[type=range]')];
+    const fields = [...panel.querySelectorAll('.power-field input')];
     const feedback = $('challenge-feedback');
     const currentValues = () => inputs.map(input => Number(input.value));
+    function validatePowers(){
+      const notice=$('power-error');
+      const messages=[];
+      fields.forEach((field,i)=>{
+        const invalid=!field.validity.valid||!Number.isInteger(field.valueAsNumber);
+        field.setAttribute('aria-invalid', String(invalid));
+        if(invalid)messages.push(`${lab.controls[i].label} must be a whole number from ${field.min} to ${field.max}.`);
+      });
+      notice.hidden=!messages.length;
+      notice.textContent=messages.length?messages.join(' ')+' The diagram uses the last valid values.':'';
+      $('check-lab').disabled=Boolean(messages.length);
+      feedback.textContent='';
+    }
     function paint() {
       feedback.textContent = '';
       inputs.forEach((input, i) => {
         const label = input.value + (lab.controls[i].unit || '');
         input.setAttribute('aria-valuetext', label);
         input.style.setProperty('--amount', (input.value - input.min) / (input.max - input.min) * 100 + '%');
-        const field = $('value-' + i);
-        if (!powers) field.textContent = label;
-        else if (field.valueAsNumber !== Number(input.value)) field.value = input.value;
+        if (!powers) $('value-' + i).textContent = label;
       });
       const {result, diagram: drawing, table, height} = lab.draw(currentValues());
       if (powers) {
@@ -157,17 +170,22 @@
       $('lab-result').innerHTML = result;
       if (lab.table) $('lab-table').innerHTML = table;
     }
-    inputs.forEach(input => input.addEventListener('input', paint));
-    if (powers) inputs.forEach((slider,i)=>{
-      const field = $('value-'+i);
-      function sync(commit) {
-        if (!commit && (!field.value || !field.validity.valid)) return;
-        if (field.value && field.validity.valid) slider.value = field.value;
-        field.value = slider.value;
-        paint();
+    inputs.forEach((slider,i)=>slider.addEventListener('input',()=>{
+      if(powers){
+        fields[i].value=slider.value;
+        validatePowers();
       }
-      field.oninput = () => sync(false);
-      field.onblur = () => sync(true);
+      paint();
+    }));
+    fields.forEach((field,i)=>{
+      const slider=inputs[i];
+      field.oninput=()=>{
+        validatePowers();
+        if(field.getAttribute('aria-invalid')==='true')return;
+        slider.value=field.value;
+        paint();
+      };
+      field.onblur=()=>{if(field.validity.valid)field.value=slider.value};
       field.onkeydown = event => { if (event.key === 'Enter') field.blur(); };
     });
     $('check-lab').addEventListener('click', () => {
@@ -178,6 +196,8 @@
     });
     $('reset-lab').addEventListener('click', () => {
       inputs.forEach(input => { input.value = input.defaultValue; });
+      fields.forEach(field=>{field.value=field.defaultValue});
+      if(powers)validatePowers();
       paint();
     });
     paint();
@@ -203,12 +223,24 @@
     });
   }
 
+  // Keep the live controls and graph history for each lab while this page is open.
+  // Only one lab is attached at a time, since they share label and control IDs.
+  const workspaces = new Map();
+  let activeLab;
   function render() {
+    if (location.hash === '#main' && activeLab) return;
     if (location.hash === '#angles') history.replaceState(null, '', '#roots');
     if (['#polygon', '#area', '#geogebra'].includes(location.hash)) history.replaceState(null, '', '#geometry');
     const lab = labs.find(entry => '#' + entry.id === location.hash) || labs[0];
     const showBoard = location.hash === '#geometry';
     select.value = showBoard ? 'geometry' : lab.id;
+    if (activeLab === select.value) return;
+    const previous = activeLab;
+    if (previous && previous !== 'geometry' && previous !== 'roots') {
+      workspaces.set(previous, [...panel.childNodes]);
+    }
+    panel.replaceChildren();
+    activeLab = select.value;
     [...nav.children].forEach(link => {
       if (link.hash === '#' + select.value) link.setAttribute('aria-current', 'location');
       else link.removeAttribute('aria-current');
@@ -221,9 +253,13 @@
       if (!frame.hasAttribute('src')) frame.src = 'geometry-board.html';
       $('geometry-title').focus({preventScroll: true});
     } else {
-      if (lab.id === 'roots') RootFinder.open(panel);
+      if (workspaces.has(lab.id)) {
+        panel.replaceChildren(...workspaces.get(lab.id));
+        workspaces.delete(lab.id);
+      } else if (lab.id === 'roots') RootFinder.open(panel);
       else if (lab.investigate) Investigations.open(panel, lab);
       else exploration(lab);
+      if (previous) Notebook.animateFeedback(panel, 'enter');
     }
   }
 

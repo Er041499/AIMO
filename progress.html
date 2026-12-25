@@ -12,8 +12,12 @@
   <script defer src="edition.js"></script>
   <script defer src="catalog.js"></script>
   <script defer src="icons.js"></script>
-  <script defer src="app.js"></script>
   <link rel="stylesheet" href="notebook.css">
+  <link rel="stylesheet" href="account.css">
+  <link rel="stylesheet" href="classes.css">
+  <script defer src="classes.js"></script>
+  <script defer src="firebase-config.js"></script>
+  <script defer src="cloud.js" data-scripts="app.js account.js"></script>
 </head>
 <body class="inner">
   <a class="skip btn btn-secondary" href="#main">Skip to content</a>
@@ -48,6 +52,77 @@
     <div class="workspace">
       <main id="main" class="progress" tabindex="-1">
         <header class="page-intro"><h1>Your progress</h1><p>This browser keeps your study record, saved materials and proof drafts.</p><a href="admin.html" class="text-link">Library studio <span data-icon="arrowUpRight"></span></a></header>
+        <section id="account" aria-labelledby="account-name" hidden>
+          <span id="account-icon" aria-hidden="true"></span>
+          <div class="account-info">
+            <h2 id="account-name">Study across devices</h2>
+            <div class="account-meta"><span id="account-handle" hidden dir="auto"></span><span id="account-role" hidden></span></div>
+            <p id="account-info" role="status"></p>
+          </div>
+          <div class="account-actions">
+            <button id="import-study" hidden>Copy guest progress</button>
+            <button id="retry-sync" hidden>Retry sync</button>
+            <button id="edit-profile" hidden>Edit profile</button>
+            <button id="register">Create account</button>
+            <button id="sign-in" class="btn">Sign in</button>
+          </div>
+        </section>
+        <section id="classes" hidden aria-labelledby="class-heading">
+          <div class="class-head">
+            <h2 id="class-heading">My groups</h2>
+            <button class="btn" id="group-add"><span data-icon="plus"></span><span>Join group</span></button>
+          </div>
+          <p id="class-feedback" role="status" hidden></p>
+          <div id="group-list"></div>
+          <div id="group-view"></div>
+        </section>
+        <dialog id="group-dialog" aria-labelledby="group-title">
+          <form id="group-form">
+            <div class="access-head">
+              <h2 id="group-title">Join group</h2>
+              <button type="button" id="group-close" aria-label="Close"><span data-icon="x"></span></button>
+            </div>
+            <p id="group-help"></p>
+            <label id="group-field"><span>Group code</span>
+              <input id="group-input" autocomplete="off" required>
+            </label>
+            <p id="group-error" role="alert" hidden></p>
+            <button class="btn" id="group-confirm">Continue</button>
+          </form>
+        </dialog>
+        <dialog id="access" class="dialog" aria-labelledby="access-title">
+          <form id="access-form">
+            <div class="access-head">
+              <h2 id="access-title">Sign in</h2>
+              <button type="button" id="close-access" aria-label="Close"><span data-icon="x"></span></button>
+            </div>
+            <p id="access-info"></p>
+            <fieldset id="role-options" hidden disabled>
+              <legend>Choose your role <small>· Cannot be changed later</small></legend>
+              <div class="role-options">
+                <label><input type="radio" name="role" value="student" checked><span data-icon="graduationCap"></span>Student</label>
+                <label><input type="radio" name="role" value="teacher"><span data-icon="bookOpen"></span>Teacher</label>
+              </div>
+              <small id="role-help" aria-live="polite"></small>
+            </fieldset>
+            <div class="identity-fields" id="identity-fields" hidden>
+              <label>Display name<input id="display-name" name="displayName" autocomplete="nickname" placeholder="Your name or nickname" dir="auto" required maxlength="48" disabled></label>
+              <label>Username<span class="handle-field"><span aria-hidden="true">@</span><input id="username" name="username" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="math_explorer" aria-describedby="handle-hint" required maxlength="24" disabled></span></label>
+              <small id="handle-hint">3–24 letters, numbers or underscores. Start with a letter or number.</small>
+            </div>
+            <label id="email-label">Email<input id="email" type="email" name="email" autocomplete="username" required maxlength="254"></label>
+            <label id="pass-label" for="password">Password</label>
+            <div id="password-field" class="password-field">
+              <input id="password" type="password" name="password" autocomplete="current-password" required>
+              <button type="button" id="reveal-password" aria-label="Show password" aria-pressed="false"><span data-icon="eye"></span></button>
+            </div>
+            <label id="confirm-label" hidden>Confirm password<input id="confirm-password" type="password" name="confirmPassword" autocomplete="new-password" required disabled></label>
+            <button type="button" id="reset">Forgot password?</button>
+            <p id="auth-error" role="alert" hidden></p>
+            <button id="continue" class="btn" type="submit">Sign in</button>
+            <button id="switch-access" type="button">Create account</button>
+          </form>
+        </dialog>
         <div id="dashboard" class="stats"></div>
         <div class="desk-columns">
           <section aria-labelledby="path-title"><div class="section-head"><h2 id="path-title">Topic progress</h2></div><div id="topic-grid"></div></section>

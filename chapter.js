@@ -31,9 +31,7 @@
   for(const [select,values] of [['fst',subtopics],['fk',kinds],['fl',levels]]) {
     for(const value of values) $(select).add(new Option(value,value));
   }
-  function searchable(text) {
-    return text.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').replace(/['’]/g,'').toLowerCase();
-  }
+  const { searchable } = Notebook;
   const tokens=new Map(chapter.map(item=>{
     const text=document.createElement('div');
     // Student search should not give away words from hidden solutions or checks.
@@ -145,7 +143,7 @@
   };
   $('clear-all').onclick=()=>{clearSearch();applyFilters();find.focus({preventScroll:true})};
   $('show-all').onclick=()=>{clearSearch();applyFilters();focusArticle()};
-  find.oninput=()=>{folded.clear();applyFilters()};
+  find.oninput=()=>{folded.clear();applyFilters(true)};
   find.onkeydown=e=>{
     if((e.key==='Enter'||e.key==='ArrowDown')&&shown.length){
       e.preventDefault();
@@ -262,8 +260,9 @@
       if(item.k==='Problem'){
         // Drafts follow the permanent material key even when a topic changes.
         const key='aimo-proof:'+itemKey(item);
+        $('working').dataset.draftKey=key;
         const draft=read(key)??read('number-theory-proof:'+itemKey(item));
-        Notebook.bindDraft('working',draft,value=>write(key,value));
+        Notebook.bindDraft('working',draft,value=>write(key,value),key);
       }
       syncFocus();
     }
@@ -285,18 +284,26 @@
       study.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
-  let lastSelected=initialItem;
-  function applyFilters(){
+  let lastSelected=initialItem,searchPreview=false;
+  function applyFilters(searching=false){
     const prior=current;
     populate(current||lastSelected,true);
-    if(current && prior!==current && byId.has(location.hash.slice(1))){
-      history.replaceState(null,'','#'+idFor(current));
+    if(current && prior!==current && (searching || byId.has(location.hash.slice(1)))){
+      // Keep one Back destination for the original lesson, not one per keystroke.
+      const hash='#'+idFor(current);
+      if(searching && !searchPreview && location.hash!==hash){
+        history.pushState(null,'',hash);
+        searchPreview=true;
+      }else if(location.hash!==hash)history.replaceState(null,'',hash);
     }
     if(!drawer.open && prior!==current && study.getBoundingClientRect().top<0){
       study.scrollIntoView({block:'start',behavior:'instant'});
     }
   }
   function openLesson(item,{push=true,align=true}={}){
+    if(!item)return;
+    searchPreview=false;
+    const changed = item !== current;
     if(drawer.open)drawer.close();
     if(filters.open)filters.close();
     if(!shown.includes(item))clearSearch();
@@ -306,6 +313,7 @@
     const hash='#'+idFor(item);
     if(push&&location.hash!==hash)history.pushState(null,'',hash);
     focusArticle(align);
+    if(changed)animateFeedback(reader.firstElementChild,'enter');
   }
   function handleLink(event){
     const link=event.target.closest('a');
@@ -346,7 +354,7 @@
     openLesson(options[Math.floor(Math.random()*options.length)]);
   };
   document.addEventListener('keydown',event=>{
-    if(event.key==='Escape'&&focusMode&&!document.querySelector('dialog[open],.topic-nav[open]'))setFocusMode(false);
+    if(!event.defaultPrevented&&event.key==='Escape'&&focusMode&&!document.querySelector('dialog[open],.topic-nav[open]'))setFocusMode(false);
   });
   window.addEventListener('hashchange',()=>{
     const item=byId.get(location.hash.slice(1));
@@ -354,6 +362,14 @@
     else if(!location.hash)openLesson(initialItem,{push:false,align:false});
   });
   window.addEventListener('storage',event=>{
+    const field=$('working');
+    if(field && event.key===field.dataset.draftKey) {
+      const text=read(event.key);
+      if(typeof text==='string' && text!==field.value) {
+        field.value=text;
+        $('draft-status').textContent=AimoCloud.user?'Draft synced':'Updated in another tab';
+      }
+    }
     if(!event.key||event.key===Notebook.keys.progress){
       applyFilters();
       if(filters.open)resultCount();
